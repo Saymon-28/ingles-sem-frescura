@@ -327,6 +327,21 @@ input.type:focus,input.tx:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rg
 .ringrow{display:flex;gap:14px;align-items:center}
 .tabs button{font-size:9.5px;letter-spacing:.03em}
 @media (prefers-reduced-motion:reduce){.typing span{animation:none}}
+/* karaokê e conquistas */
+.kw{transition:opacity .25s}
+.kw.dim{opacity:.3}
+.ach{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;background:rgba(3,5,14,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:achin .35s ease-out;transition:opacity .45s}
+.ach.out{opacity:0}
+.achc{text-align:center;padding:24px;max-width:340px;color:#e9f0ff}
+.achc .lab{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#22d3ee;margin:16px 0 6px}
+.achc .mut{color:#93a3cc}
+.achi{width:112px;height:112px;margin:0 auto;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#2f7bff);display:grid;place-items:center;font-size:54px;box-shadow:0 0 60px rgba(100,110,255,.55)}
+@keyframes achin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.achg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.achg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.achg>div span{display:block;font-size:26px;margin-bottom:2px}
+.achg>div.lock{opacity:.4;filter:grayscale(1)}
+@media (prefers-reduced-motion:reduce){.ach{animation:none}.kw{transition:none}}
 </style>
 </head>
 <body>
@@ -620,7 +635,7 @@ async function boot(){
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
   storageProbe();
   load(raw===null?undefined:raw);
-  applyTheme();applyPad();
+  applyTheme();applyPad();checkAch(true);
   addEventListener('resize',applyPad);addEventListener('orientationchange',()=>setTimeout(applyPad,300));
   if(restored)toast('Progresso restaurado');
   hoje();
@@ -635,7 +650,7 @@ function touchStreak(){
   S.streak=S.last===y?S.streak+1:1;S.last=t;
 }
 const streakNow=()=>{const y=dayStr(-1);return(S.last===today()||S.last===y)?S.streak:0};
-function award(xp){S.xp+=xp;dayRec().xp+=xp;touchStreak();save()}
+function award(xp){S.xp+=xp;dayRec().xp+=xp;touchStreak();save();achSoon()}
 function bump(k,n=1){
   S.daily[k]=(S.daily[k]||0)+n;
   MISSIONS.forEach(m=>{if(S.daily[m.k]>=m.n&&!S.daily.claimed.includes(m.k)){S.daily.claimed.push(m.k);S.xp+=30;toast('Missão cumprida: '+m.t+' · +30 XP')}});
@@ -648,10 +663,11 @@ function bump(k,n=1){
 const Cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function dayRec(d){d=d||today();return S.days[d]||(S.days[d]={xp:0,a:{}})}
 function track(kind,pts,info){
+  if(kind==='pron')S.bestPron=Math.max(S.bestPron||0,pts);
   const D=dayRec(),x=D.a[kind]||(D.a[kind]=[0,0]);x[0]++;x[1]+=pts;
   if(info){S.recent.push(Object.assign({d:today(),k:kind},info));if(S.recent.length>40)S.recent.shift()}
   const ks=Object.keys(S.days).sort();if(ks.length>120)ks.slice(0,ks.length-120).forEach(k=>delete S.days[k]);
-  save();
+  save();achSoon();
 }
 const lastDays=n=>{const a=[];for(let i=n-1;i>=0;i--)a.push(dayStr(-i));return a};
 function agg(ds,kind){let n=0,s=0;ds.forEach(d=>{const D=S.days[d];if(!D)return;for(const k in D.a){if(kind&&k!==kind)continue;n+=D.a[k][0];s+=D.a[k][1]}});return {n,s,p:n?Math.round(s/n*100):null}}
@@ -689,6 +705,36 @@ function statsForAI(){
 }
 
 /* ============================================================
+   CONQUISTAS
+   ============================================================ */
+const ACH=[
+ {id:'first',ic:'🗣️',t:'1ª frase dita',d:'Você respondeu à sua primeira pergunta.',ok:()=>agg(lastDays(120)).n>=1},
+ {id:'vocab10',ic:'📖',t:'10 palavras certas',d:'Acertou 10 palavras de vocabulário.',ok:()=>agg(lastDays(120),'vocab').s>=10},
+ {id:'conv5',ic:'💬',t:'Papo de verdade',d:'5 respostas na conversa aleatória.',ok:()=>S.flags.conv>=5},
+ {id:'scen1',ic:'🎭',t:'1º cenário',d:'Concluiu um cenário com 70% ou mais.',ok:()=>Object.values(S.dlg).some(v=>v>=70)},
+ {id:'streak3',ic:'🔥',t:'3 dias seguidos',d:'Estudou 3 dias seguidos.',ok:()=>S.streak>=3},
+ {id:'week',ic:'📅',t:'Semana completa',d:'Estudou nos últimos 7 dias.',ok:()=>lastDays(7).every(d=>agg([d]).n>0)},
+ {id:'xp100',ic:'⭐',t:'100 XP',d:'Chegou a 100 XP.',ok:()=>S.xp>=100},
+ {id:'pron',ic:'🎙️',t:'Pronúncia afiada',d:'Uma frase com 90% ou mais na pronúncia.',ok:()=>(S.bestPron||0)>=.9},
+ {id:'lvl',ic:'🔓',t:'Subiu de nível',d:'Liberou um novo nível de conversa.',ok:()=>curLevelIdx()>startIdx()},
+ {id:'acc80',ic:'🎯',t:'Mira certeira',d:'80% ou mais de acerto em 20 atividades.',ok:()=>{const a=agg(lastDays(30));return a.n>=20&&a.p>=80}}
+];
+let achT=null,achBusy=false;const achQ=[];
+function achSoon(){clearTimeout(achT);achT=setTimeout(checkAch,120)}
+function checkAch(silent){
+  S.ach=S.ach||{};const fresh=[];
+  ACH.forEach(a=>{if(!S.ach[a.id]){let ok=false;try{ok=a.ok()}catch(e){}if(ok){S.ach[a.id]=today();fresh.push(a)}}});
+  if(fresh.length){save();if(!silent){fresh.forEach(a=>achQ.push(a));showNextAch()}}
+}
+function showNextAch(){
+  if(achBusy||!achQ.length)return;achBusy=true;const a=achQ.shift();
+  const d=document.createElement('div');d.className='ach';
+  d.innerHTML=`<div class="achc"><div class="achi">${a.ic}</div><div class="lab">nova conquista liberada</div><h2>${esc(a.t)}</h2><p class="mut">${esc(a.d)}</p></div>`;
+  document.body.appendChild(d);
+  setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();achBusy=false;showNextAch()},450)},2300);
+}
+
+/* ============================================================
    UTIL
    ============================================================ */
 const $=s=>document.querySelector(s);
@@ -711,19 +757,53 @@ app.addEventListener('click',e=>{
    VOZ: falar e ouvir
    ============================================================ */
 let enVoice=null;
+const voicesEN=()=>('speechSynthesis' in window)?speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang)):[];
 function pickVoice(){
   if(!('speechSynthesis' in window))return;
-  const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
-  enVoice=v.find(x=>/en[-_]US/i.test(x.lang)&&/samantha|zira|jenny|aria|google us|female/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null;
+  const v=voicesEN(),want=(typeof S!=='undefined'&&S&&S.voiceName)?v.find(x=>x.name===S.voiceName):null;
+  enVoice=want||v.find(x=>/en[-_]US/i.test(x.lang)&&/samantha|zira|jenny|aria|google us|female/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null;
 }
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,rate,force){
-  if(!S.voice||!('speechSynthesis' in window))return;
-  if(!force&&S.voiceMode==='drill'&&!['pron','dlg','chat'].includes(view))return;
+let gesture=false;
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{gesture=true},{passive:true}));
+const wordIdx=(t,ci)=>t.slice(0,ci).trim().split(/\s+/).filter(Boolean).length;
+function say(t,lang,rate,hooks){
+  const done=()=>{hooks&&hooks.onend&&hooks.onend()};
+  if(!S.voice||!('speechSynthesis' in window)||!gesture){done();return false}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(String(t).replace('...',''));
-  u.lang='en-US';u.rate=rate||.9;if(enVoice)u.voice=enVoice;
-  speechSynthesis.speak(u);
+  const txt=String(t).replace('...','');
+  const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=rate||(lang==='pt-BR'?1:.9);
+  if(lang==='pt-BR'){const v=speechSynthesis.getVoices().find(x=>/^pt[-_]BR/i.test(x.lang));if(v)u.voice=v}else if(enVoice)u.voice=enVoice;
+  if(hooks){u.onboundary=e=>{if(hooks.onword&&(e.name==='word'||e.name===undefined))hooks.onword(wordIdx(txt,e.charIndex))};u.onend=done;u.onerror=done}
+  speechSynthesis.speak(u);return true;
+}
+function speak(t,rate,force,hooks){
+  if(!force&&S.voiceMode==='drill'&&!['pron','dlg','chat','rc'].includes(view)){hooks&&hooks.onend&&hooks.onend();return}
+  say(t,'en-US',rate,hooks);
+}
+function speakPT(t,hooks){say(t,'pt-BR',1,hooks)}
+/* texto que acende palavra por palavra enquanto a professora fala */
+function runKaraoke(root,lang){
+  const words=[],nodes=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    if(!n.parentElement||n.parentElement.closest('.mut,.sp,.tr,button,.cor'))return;
+    const frag=document.createDocumentFragment();
+    n.nodeValue.split(/(\s+)/).forEach(p=>{
+      if(p===''||/^\s+$/.test(p))frag.appendChild(document.createTextNode(p));
+      else{const sp=document.createElement('span');sp.className='kw dim';sp.textContent=p;frag.appendChild(sp);words.push(sp)}
+    });
+    n.parentNode.replaceChild(frag,n);
+  });
+  if(!words.length)return;
+  const text=words.map(x=>x.textContent).join(' ');
+  const all=()=>words.forEach(x=>x.classList.remove('dim'));
+  const upto=i=>words.forEach((x,k)=>{if(k<=i)x.classList.remove('dim')});
+  let got=false,timer=null;
+  const hooks={onword:i=>{got=true;upto(i)},onend:()=>{clearInterval(timer);all()}};
+  (lang==='pt'?speakPT:speak)(text,...(lang==='pt'?[hooks]:[0,0,hooks]));
+  setTimeout(()=>{if(!got&&'speechSynthesis' in window&&speechSynthesis.speaking){let i=0;timer=setInterval(()=>{upto(i++);if(i>=words.length)clearInterval(timer)},330)}},700);
+  setTimeout(all,words.length*520+2500);
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null;
@@ -881,6 +961,7 @@ function obShell(inner,next,opt={}){
   obfull(`<div class="ob"><div class="obt"><div class="bar"><i style="width:${OB.i/10*100}%"></i></div>${ctl()}</div>${inner}</div><div class="obf"><button class="lnk" id="skp" style="display:block;margin:0 auto 6px">Pular e começar agora</button><button class="btn" id="obn">${opt.btn||'Vamos lá'}</button></div>`);
   bindCtl();$('#obn').onclick=next;
   $('#skp').onclick=()=>{S.onboarded=true;save();hoje()};
+  if(!opt.nospeak&&OB.i>0&&S.voiceMode==='all'){const bb=$('.bub');if(bb)runKaraoke(bb,'pt')}
 }
 function planDate(){return new Date(Date.now()+S.months*30.4*864e5).toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}
 function planChart(){
@@ -895,7 +976,58 @@ function planChart(){
     <text x="30" y="166" font-size="12" fill="var(--mut)">hoje</text><text x="296" y="166" font-size="12" fill="var(--txt)" font-weight="700" text-anchor="end">${esc(planDate())}</text></svg></div>`;
 }
 let OB;
-function onboarding(startAt){OB={i:startAt===undefined?Math.min(S.obi||0,9):startAt};obStep()}
+function onboarding(startAt){
+  OB={i:startAt===undefined?Math.min(S.obi||0,9):startAt};
+  if(startAt===undefined&&!S.obi&&!S.name&&!S.welcomed){obWelcome();return}
+  obStep();
+}
+function obWelcome(){
+  view='ob';
+  obfull(`<div class="ob" style="text-align:center;padding-top:20px"><div class="obt" style="justify-content:flex-end">${ctl()}</div>
+    <div style="display:grid;place-items:center;margin-top:10px">${mascot('calma',150)}</div>
+    <h2 style="margin:18px 0 8px">Oi! Eu sou a sua professora.</h2>
+    <p class="mut" style="max-width:340px;margin:0 auto">Eu pergunto, ouço você falar e corrijo na hora, do jeito que você escolher. Leva 1 minuto para configurar, e dá para pular.</p></div>
+    <div class="obf"><button class="lnk" id="skp" style="display:block;margin:0 auto 6px">Pular e começar agora</button><button class="btn" id="obn">Vamos lá</button></div>`);
+  bindCtl();
+  $('#obn').onclick=()=>{S.welcomed=true;save();obStep()};
+  $('#skp').onclick=()=>{S.welcomed=true;S.onboarded=true;save();hoje()};
+}
+const STEST=[['My name is Ana and I live in Brazil.','Meu nome é Ana e eu moro no Brasil.'],['Yesterday I went to the market to buy some fruit.','Ontem eu fui ao mercado comprar frutas.'],['If I had more time, I would travel around the world.','Se eu tivesse mais tempo, viajaria o mundo todo.']];
+let ST=null;
+function speechTest(done){ST={i:0,passes:0,res:null,typing:!SR,done};stDraw()}
+function stDraw(){
+  view='ob';
+  const p=STEST[ST.i];
+  obfull(`<div class="ob"><div class="obt"><div class="bar"><i style="width:${ST.i/STEST.length*100}%"></i></div>${ctl()}</div>
+    ${asking(ST.i===0?'Agora vou ouvir você falar para descobrir o seu nível. Repita comigo:':'Muito bem. Mais uma:','calma')}
+    <div class="pcard"><div class="lab">frase ${ST.i+1} de ${STEST.length}</div><h2>${esc(p[0])}<button class="sp" id="sp" aria-label="Ouvir">🔊</button></h2><div class="mut" style="margin-top:4px">${esc(p[1])}</div></div>
+    ${ST.res?`<div class="fbk"><div>${wordsHtml(ST.res)}</div><div class="mut" style="margin-top:4px">${Math.round(ST.res.score*100)}%</div></div>`
+      :(ST.typing?`<div class="send" style="margin-top:12px"><input class="tx" id="tx" placeholder="digite a frase em inglês…" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="sd">Enviar</button></div>`
+        :`<div class="micr"><button class="micb" id="mic" data-keep="1" aria-label="Falar">🎙️</button><small id="ml"><b>toque para falar</b><br>um toque para começar, outro quando terminar</small></div>`)}
+    ${(!ST.res&&SR)?`<div style="text-align:center"><button class="lnk" id="tg">${ST.typing?'falar em voz alta':'digitar em vez de falar'}</button></div>`:''}</div>
+    <div class="obf">${ST.res?`<button class="btn" id="nx2">${ST.i===STEST.length-1?'Ver meu nível':'Próxima frase'}</button>`:`<button class="lnk" id="skt" style="display:block;margin:0 auto 6px">Pular o teste de fala</button>`}</div>`);
+  bindCtl();
+  $('#sp').onclick=()=>speak(p[0],0,1);
+  const fin=alts=>{ST.res=evalAns(alts,[p[0]]);if(ST.res.score>=.75)ST.passes++;stDraw()};
+  if(ST.res){$('#nx2').onclick=()=>{ST.i++;ST.res=null;if(ST.i>=STEST.length)stResult();else stDraw()}}
+  else{
+    $('#skt').onclick=()=>{stopListen();ST.done()};
+    if(ST.typing){const send=()=>{const v=$('#tx').value.trim();if(v)fin([v])};$('#sd').onclick=send;$('#tx').onkeydown=e=>{if(e.key==='Enter')send()}}
+    else bindMic($('#mic'),fin);
+    const tg=$('#tg');if(tg)tg.onclick=()=>{stopListen();ST.typing=!ST.typing;stDraw()};
+  }
+}
+function stResult(){
+  const est=['A1','A2','B1','B2'][ST.passes],cur=Math.max(0,CEFR.indexOf(S.level)),raised=CEFR.indexOf(est)>cur;
+  if(raised)S.level=est;
+  S.stest={d:today(),passes:ST.passes};save();
+  obfull(`<div class="ob" style="text-align:center;padding-top:30px"><div class="obt" style="justify-content:flex-end">${ctl()}</div>
+    <div style="display:grid;place-items:center">${mascot('calma',130)}</div>
+    <h2 style="margin:16px 0 6px">Pelo que ouvi, seu inglês falado está perto do ${est}.</h2>
+    <p class="mut" style="max-width:340px;margin:0 auto">${ST.passes}/${STEST.length} frases acertadas. ${raised?'Ajustei o seu nível para '+S.level+'.':'Mantive o nível que você escolheu: '+S.level+'.'} Dá para mudar depois em Perfil.</p></div>
+    <div class="obf"><button class="btn" id="obn">Continuar</button></div>`);
+  bindCtl();$('#obn').onclick=ST.done;
+}
 function obStep(){
   view='ob';
   const i=OB.i,nx=()=>{OB.i++;obStep()},st={v:0};
@@ -912,7 +1044,7 @@ function obStep(){
     st.v=(S.levelSel&&S.levelSel.length)?S.levelSel.slice():[Math.max(0,LV.indexOf(S.level))];
     obShell(asking('Quanto você já entende de inglês? Marque quantas quiser.','calma')+optsHtml(LEVEL_OPTS,st.v,true),()=>{
       if(!st.v.length)return toast('Escolha pelo menos uma opção.');
-      S.levelSel=st.v.slice();S.level=LV[Math.max(...st.v)];save();nx()});
+      S.levelSel=st.v.slice();S.level=LV[Math.max(...st.v)];save();speechTest(nx)});
     bindOpts(true,st);
   }else if(i===3){
     st.v=(S.goalSel&&S.goalSel.length)?S.goalSel.slice():[S.goal||0];
@@ -954,18 +1086,11 @@ function obStep(){
     setTimeout(()=>{toast('Seus dados ficaram salvos neste aparelho');hoje()},1600);
   }
 }
-function speakPT(t){
-  if(!S.voice||!('speechSynthesis' in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1;
-  const v=speechSynthesis.getVoices().find(x=>/^pt[-_]BR/i.test(x.lang));if(v)u.voice=v;
-  speechSynthesis.speak(u);
-}
 function moodStep(){
   const mk=moodKey();
   obShell(`<div style="text-align:center">${mascot(mk,140)}</div><div class="bub" style="margin:14px 0 8px;text-align:center">${esc(M().intro)}</div>
     <div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn sec2 sm" id="lis" style="flex:0 0 auto">🔊 Toque para ouvir</button></div>
-    ${moodPicker()}`,()=>{OB.i++;obStep()},{btn:'Quero começar a lição'});
+    ${moodPicker()}`,()=>{OB.i++;obStep()},{btn:'Quero começar a lição',nospeak:true});
   $('#lis').onclick=()=>speakPT(M().intro);
   bindMoodPicker(()=>moodStep());
 }
@@ -1118,6 +1243,7 @@ function startQuiz(u,opt={}){
   nextQ();
 }
 function nextQ(){
+  if(!Q)return;
   if(!Q.queue.length)return finishQuiz();
   const q=Q.queue[0],w=q.w;view='quiz';
   const top=`<div class="q-top"><button class="x" id="x">✕</button><div class="bar"><i style="width:${Q.done/Q.total*100}%"></i></div></div>`;
@@ -1154,6 +1280,8 @@ function nextQ(){
   $('#x').onclick=()=>{if(confirm('Desistindo?')){Q=null;go(view==='quiz'?'hoje':'hoje')}};
 }
 function answerQ(ok,correct){
+  if(!Q||!Q.queue.length)return;
+  document.querySelectorAll('.sheet').forEach(x=>x.remove());
   const q=Q.queue.shift(),w=q.w;
   const st=S.words[w.en]||(S.words[w.en]={ok:0,bad:0});
   const m=M();
@@ -1166,10 +1294,11 @@ function answerQ(ok,correct){
   app.appendChild(sheet);
   $('#cont').focus();
   const cont=()=>{sheet.remove();document.removeEventListener('keydown',onk);nextQ()};
-  const onk=e=>{if(e.key==='Enter'){e.preventDefault();cont()}};
-  $('#cont').onclick=cont;setTimeout(()=>document.addEventListener('keydown',onk),50);
+  const onk=e=>{if(!sheet.isConnected){document.removeEventListener('keydown',onk);return}if(e.key==='Enter'){e.preventDefault();cont()}};
+  $('#cont').onclick=cont;setTimeout(()=>{if(sheet.isConnected)document.addEventListener('keydown',onk)},50);
 }
 function finishQuiz(){
+  if(!Q)return;
   view='result';
   const pct=Math.round(Q.hits/(Q.hits+Q.miss)*100),m=M(),u=Q.u,opt=Q.opt;
   award(Q.xp);
@@ -1476,6 +1605,8 @@ function prog(){
   <div class="sec">Insights</div>
   <div class="card2" style="padding:4px 14px">${ins.map(x=>`<div class="ins"><span class="ic">${x.ic}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small>${x.act?`<button class="btn sm sec2" data-act="${x.act}" style="margin-top:8px">${esc(x.al||'Ir')}</button>`:''}</div></div>`).join('')}</div>
   ${aiBlock()}
+  <div class="sec">Conquistas (${Object.keys(S.ach||{}).length}/${ACH.length})</div>
+  <div class="achg">${ACH.map(a=>`<div class="${S.ach&&S.ach[a.id]?'':'lock'}"><span>${a.ic}</span>${esc(a.t)}</div>`).join('')}</div>
   <div class="sec">Seus últimos erros</div>
   <div class="card2" style="padding:4px 14px">${errs.length?errs.map(x=>`<div class="ins"><span class="ic">✏️</span><div><b>${esc(x.a||'')}</b>${x.c?`<small>✅ ${esc(x.c)}</small>`:''}<small>${esc(x.q||'')}</small></div></div>`).join(''):'<p class="mut small" style="margin:12px 0">Nenhum erro registrado ainda. Faça uma conversa aleatória.</p>'}</div>`,'prog');
   app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>({rc:rcStart,mix:()=>startQuiz({id:'mix',title:'Revisão mista',items:null}),scen:()=>nextScen()?scenIntro(nextScen()):go('situ'),pron:()=>pronDrill({n:5})})[b.dataset.act]());
@@ -1504,6 +1635,7 @@ function perfil(){
     <label><span>Português na explicação<small>Mostra traduções abertas ou escondidas</small></span><span class="seg" id="sp1"><button data-v="pt" class="${S.pt==='pt'?'on':''}">Com</button><button data-v="en" class="${S.pt==='en'?'on':''}">Menos</button></span></label>
     <label><span>Voz da professora</span><span class="seg" id="sp2"><button data-v="1" class="${S.voice?'on':''}">Ligada</button><button data-v="0" class="${!S.voice?'on':''}">Muda</button></span></label>
     <label><span>Tema</span><span class="seg" id="sp3"><button data-v="light" class="${S.theme!=='dark'?'on':''}">Claro</button><button data-v="dark" class="${S.theme==='dark'?'on':''}">Escuro</button></span></label>
+    <label><span>Voz em inglês<small>Escolha uma voz do aparelho</small></span><select class="tx" id="vsel" style="max-width:170px;padding:8px;font-size:14px">${voicesEN().map(v=>`<option ${S.voiceName===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>padrão do aparelho</option>'}</select></label>
     <label><span>Resposta sugerida<small>Na conversa aleatória</small></span><span class="seg" id="sp5"><button data-v="always" class="${S.sugg!=='errors'?'on':''}">Sempre</button><button data-v="errors" class="${S.sugg==='errors'?'on':''}">Só se errar</button></span></label>
     <label><span>Ajuste da tela<small>Barra de baixo cortada? Suba a barra (agora: ${applyPad()} px)</small></span><span class="seg" id="sp4">${['auto',0,25,50,75].map(v=>`<button data-v="${v}" class="${String(S.padAdj===undefined?'auto':S.padAdj)===String(v)?'on':''}">${v==='auto'?'Auto':v}</button>`).join('')}</span></label>
     <label><span>Refazer a configuração<small>Nível, metas e jeito da professora</small></span><button class="btn sm sec2" id="rt">Refazer</button></label>
@@ -1554,6 +1686,7 @@ function perfil(){
   $('#sp1').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.pt=v;save();perfil()};
   $('#sp2').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.voice=v==='1';save();perfil()};
   $('#rt').onclick=()=>onboarding(0);
+  $('#vsel').onchange=e=>{S.voiceName=e.target.value;save();pickVoice();speak('Hello! Nice to meet you.',0,1)};
   $('#sp5').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.sugg=v;save();perfil()};
   $('#sp4').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.padAdj=v==='auto'?'auto':+v;save();applyPad();perfil()};
   $('#sp3').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.theme=v;save();applyTheme();perfil()};
@@ -1741,7 +1874,7 @@ function rcPickQ(){
 }
 function sayLater(html,en,after){
   R.phase='wait';rcDraw();
-  setTimeout(()=>{if(!R)return;R.log.push(html);R.phase='ask';rcDraw();if(en)speak(en);after&&after()},650+Math.random()*450);
+  setTimeout(()=>{if(!R)return;R.log.push(html);R.phase='ask';rcDraw();if(en){const bs=[...document.querySelectorAll('#cl .b.t:not(.typing)')],lb=bs[bs.length-1];if(lb)runKaraoke(lb,'en')}after&&after()},650+Math.random()*450);
 }
 function rcAsk(react){
   R.q=rcPickQ();R.tries=0;R.probed=false;R.best=0;
