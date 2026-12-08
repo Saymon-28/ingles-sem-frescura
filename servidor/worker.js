@@ -71,6 +71,17 @@ function gradePrompt({ level, pt }) {
   ].join('\n');
 }
 
+function explainPrompt({ level, pt }) {
+  return [
+    'You are "Professora", a kind English teacher for Brazilian Portuguese speakers. The student got these course items wrong.',
+    `CEFR level of the student: ${level}.`,
+    'You receive JSON: {"items": [{"kind": "test" or "speak", "q": the question or target sentence, "user": what the student answered or what the speech recognizer heard, "correct": the right answer}]}.',
+    'For kind "test": explain in 1-2 short sentences why the answer is wrong and what rule makes the correct one right. For kind "speak": say which words were missing or different and give a short Brazilian-Portuguese pronunciation tip for the hardest one (e.g. how to place tongue or stress). Never invent errors.',
+    pt === 'en' ? 'Write in simple English.' : 'Write in Brazilian Portuguese (English only for example words).',
+    'Output ONLY valid JSON: {"items": [one string per input item, same order], "summary": string (one short sentence with the pattern across the errors and what to study)}. No markdown.'
+  ].join('\n');
+}
+
 function insightPrompt({ mood, adult, level, pt, name }) {
   return [
     'You are an English learning coach analyzing the activity data of a Brazilian Portuguese speaker using a practice app.',
@@ -158,6 +169,15 @@ export default {
           tip: clip(o.tip, 250),
           check: { q: clip(ck.q, 200), a: list(ck.a, 4, 80) }
         }, 200, cors);
+      }
+
+      if (body.mode === 'explain') {
+        const its = (Array.isArray(body.items) ? body.items : []).slice(0, 8).map(x => ({ kind: x && x.kind === 'speak' ? 'speak' : 'test', q: clip(x && x.q, 200), user: clip(x && x.user, 200), correct: clip(x && x.correct, 200) }));
+        if (!its.length) return json({ error: 'sem itens' }, 400, cors);
+        const text = await llm(env, explainPrompt(opts), [{ role: 'user', content: clip(JSON.stringify({ items: its }), 3000) }], 900);
+        const o = parseJSON(text);
+        if (!o) throw new Error('resposta inválida da IA');
+        return json({ items: list(o.items, 8, 400), summary: clip(o.summary, 300) }, 200, cors);
       }
 
       if (body.mode === 'insights') {

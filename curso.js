@@ -699,6 +699,14 @@ async function aiGradeWrite(ex,inp){
     return d;
   }catch(e){return null}finally{clearTimeout(to)}
 }
+async function aiExplain(items){
+  if(!S.api||!S.api.url||!items.length)return null;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(S.api.url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-App-Token':S.api.token||''},body:JSON.stringify({mode:'explain',level:S.level||'A1',pt:S.pt||'pt',items})});
+    if(!r.ok)return null;const d=await r.json();return d.items?d:null;
+  }catch(e){return null}finally{clearTimeout(to)}
+}
 function exSubmitLesson(ex,inp){
   if(ex.t==='write'&&S.api&&S.api.url&&String(inp||'').trim()){
     const ov=document.createElement('div');ov.className='modal';ov.innerHTML='<div style="text-align:center"><div class="typing" style="margin:0 auto 10px"><span></span><span></span><span></span></div><b>A IA está corrigindo…</b></div>';app.appendChild(ov);
@@ -725,13 +733,19 @@ function showFb(ex,inp,g,next){
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
    ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
-   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
+   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
   if(!ok&&g.ans&&ex.t!=='voc'&&!['speak','write','kw','lq','match'].includes(ex.t))speak(String(g.ans),0,1);
   const go=()=>{sheet.remove();document.removeEventListener('keydown',onk);next()};
   const onk=e=>{if(!sheet.isConnected){document.removeEventListener('keydown',onk);return}if(e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();go()}};
   $('#cont').onclick=go;
   const vf=$('#vf');if(vf)vf.onclick=()=>vfRun(ex,g);
+  const aip=$('#aip');if(aip)aip.onclick=async()=>{
+    aip.disabled=true;aip.textContent='🤖 Analisando…';
+    const d=await aiExplain([{kind:'speak',q:String(g.ans||ex.a[0]),user:Array.isArray(inp)?inp.join(' '):String(inp||''),correct:String(g.ans||ex.a[0])}]);
+    if(!d||!d.items[0]){aip.disabled=false;aip.textContent='🤖 Dica de pronúncia';return toast('IA indisponível agora.')}
+    const box=document.createElement('div');box.className='cstep';box.innerHTML='<b>🤖 Dica da IA</b><div>'+esc(d.items[0])+'</div>';aip.replaceWith(box);
+  };
   setTimeout(()=>{if(sheet.isConnected)document.addEventListener('keydown',onk)},80);
 }
 
@@ -853,11 +867,19 @@ function testFinish(){
    <p class="${pass?'up':'dn'}" style="font-weight:800">${pass?'Aprovado! Você domina o conteúdo (meta 80%).':'Abaixo de 80%. Revise os erros abaixo e refaça o teste.'}</p>
    <div class="card2" style="text-align:left"><b>Por habilidade</b>${Object.entries(bySk).map(([k,v])=>{const p=Math.round(v[1]/v[0]*100);return `<div class="mission"><span style="min-width:120px">${SKI[k]} ${SKN[k]}</span><div class="bar ${p>=80?'g':''}"><i style="width:${p}%"></i></div><span>${p}%</span></div>`}).join('')}</div></div>
    <div class="sec">Gabarito comentado (${wrong.length} erro${wrong.length===1?'':'s'})</div>
-   ${wrong.length?wrong.map((r,i)=>`<details class="cd"><summary>${i+1}. ${esc(r.ex.q.replace('___','_____'))}</summary>${corrCard(r.ex,r.inp,r.g)}</details>`).join(''):'<p class="mut">Nenhum erro. Excelente!</p>'}
+   ${wrong.length?wrong.map((r,i)=>`<details class="cd"><summary>${i+1}. ${esc(String(r.ex.q||(r.ex.t==='listen'?'Listening: escreva o que ouviu':'Exercício')).replace('___','_____'))}</summary>${corrCard(r.ex,r.inp,r.g)}</details>`).join(''):'<p class="mut">Nenhum erro. Excelente!</p>'}
+   ${wrong.length&&S.api&&S.api.url?'<button class="btn sec2" id="aiex" style="margin-top:10px">🤖 Explicar meus erros com IA</button><div id="aiexo"></div>':''}
    <div style="display:grid;gap:10px;margin-top:14px">
     ${pass||LP.fails>=2?`<button class="btn" id="nx">${pass?'Continuar a aula (revisão final)':'Continuar mesmo assim (não recomendado)'}</button>`:''}
     ${pass?'':`<button class="btn" id="rt">Refazer o teste</button>`}
     <button class="btn sec2" id="bk">Voltar ao curso</button></div>`);
+  const aib=$('#aiex');if(aib)aib.onclick=async()=>{
+    aib.disabled=true;aib.textContent='🤖 A IA está analisando…';
+    const its=wrong.slice(0,8).map(r=>({kind:r.ex.t==='speak'?'speak':'test',q:String(r.ex.q||r.ex.say||'').slice(0,200),user:Array.isArray(r.inp)?r.inp.join(' '):String(r.inp||''),correct:String(r.g.ans||'').slice(0,200)}));
+    const d=await aiExplain(its);
+    if(!d){aib.disabled=false;aib.textContent='🤖 Explicar meus erros com IA';return toast('IA indisponível agora. Use o gabarito acima.')}
+    aib.remove();$('#aiexo').innerHTML='<div class="card2" style="text-align:left"><b>🤖 Explicação da IA</b>'+d.items.map((t,i)=>`<p style="margin:8px 0"><b>${i+1}.</b> ${esc(t)}</p>`).join('')+(d.summary?`<p class="mut small" style="margin:8px 0 0">${esc(d.summary)}</p>`:'')+'</div>';
+  };
   const nx=$('#nx');if(nx)nx.onclick=()=>{if(!pass){st.skipped=true;save()}LP.bi++;lpBlock()};
   const rt=$('#rt');if(rt)rt.onclick=()=>testStart(T.b);
   $('#bk').onclick=()=>{LP=null;curso()};
