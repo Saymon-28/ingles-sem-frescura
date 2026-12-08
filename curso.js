@@ -664,7 +664,7 @@ function lpHead(b){
   const pct=Math.min(100,Math.round(done/Math.max(1,LP.total)*100));
   return `<div class="q-top"><button class="x" id="lx" aria-label="Sair">✕</button><div class="bar"><i style="width:${pct}%"></i></div><span class="chip">${b?BLK[b.k][0]+' '+b.min+' min':''}</span></div>`;
 }
-function bindExit(){const x=$('#lx');if(x)x.onclick=()=>{if(confirm('Sair da aula? O que você já respondeu fica salvo.')){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();LP=null;cursoDia(LESSONS[EXN||1]?EXN:1)}}}
+function bindExit(){const x=$('#lx');if(x)x.onclick=()=>{if(confirm('Sair da aula? O que você já respondeu fica salvo.')){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();const dr=LP&&LP.drill;LP=null;if(dr)return cursoPainel();cursoDia(LESSONS[EXN||1]?EXN:1)}}}
 let EXN=1;
 function teachScreen(b,html,skip){
   view='lesson';EXN=LP.n;
@@ -983,6 +983,24 @@ function srsSession(){
   EXN=1;go();
 }
 
+/* ---------- treino focado em uma regra (painel de erros) ---------- */
+function ruleDrill(rule){
+  if(!canStudyToday())return restScreen(cursoPainel,()=>ruleDrill(rule));
+  const pool=[];
+  Object.values(LESSONS).forEach(L=>L.blocks.forEach(b=>(b.ex||[]).forEach(e=>{if(e.r===rule&&!e.diag&&['mc','fill','order','tr'].includes(e.t))pool.push(e)})));
+  const q=seedShuffle(pool,Date.now()%100000).slice(0,10).map(e=>Object.assign({},e));
+  if(!q.length){toast('Ainda não há exercícios desta regra.');return cursoPainel()}
+  LP={n:0,L:{n:0,blocks:[]},bi:0,queue:q,ei:0,total:q.length,base:0,fails:0,seen:{},drill:true};
+  tickOn();
+  const go=()=>{
+    if(LP.ei>=LP.queue.length){LP=null;toast('Treino concluído');return cursoPainel()}
+    const ex=LP.queue[LP.ei];
+    exView(ex,{mode:'drill',head:`<div class="q-top"><button class="x" id="lx">✕</button><div class="bar"><i style="width:${LP.ei/LP.queue.length*100}%"></i></div><span class="chip">🎯 ${LP.ei+1}/${LP.queue.length}</span></div>`,label:'Treino: '+RCD[rule].n,onsubmit:inp=>{
+      const g=gradeEx(ex,inp);recordEx(ex,g);showFb(ex,inp,g,()=>{LP.ei++;go()});
+    }});
+  };
+  EXN=1;go();
+}
 /* ---------- painel de evolução ---------- */
 function timeChart(ds){
   const W=320,H=140,L=30,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,mx=Math.max(100,...ds.map(d=>minsActive(d)));
@@ -1024,13 +1042,13 @@ function cursoPainel(){
   <div class="sec">Para revisar</div>
   <div class="card2">${rev.length?rev.slice(0,8).map(x=>`<div class="mission"><span style="flex:1">🔁 ${esc(RCD[x.id].n)}</span><span class="chip" style="padding:2px 9px">${x.p}%</span></div>`).join(''):'<p class="mut small" style="margin:6px 0">Nada pendente. Faça os exercícios para eu mapear.</p>'}</div>
   <div class="sec">Erros mais frequentes</div>
-  <div class="card2">${errs.length?errs.map(([k,v])=>`<div class="ins"><span class="ic">✏️</span><div><b>${esc(RCD[k].n)} <span class="mut">(${v}×)</span></b><small>${esc(RCD[k].rule)}</small></div></div>`).join(''):'<p class="mut small" style="margin:6px 0">Nenhum erro registrado ainda.</p>'}</div>
+  <div class="card2">${errs.length?errs.map(([k,v])=>`<div class="ins"><span class="ic">✏️</span><div><b>${esc(RCD[k].n)} <span class="mut">(${v}×)</span></b><small>${esc(RCD[k].rule)}</small><button class="btn sec2 drl" data-r="${esc(k)}" style="margin-top:8px;padding:8px 12px">🎯 Treinar só isso</button></div></div>`).join(''):'<p class="mut small" style="margin:6px 0">Nenhum erro registrado ainda.</p>'}</div>
   <div class="sec">Vocabulário e revisão espaçada</div>
   <div class="card2"><div class="kpis" style="margin:0"><div class="kpi"><small>Itens aprendidos</small><b>${learned}</b></div><div class="kpi"><small>Dominados (7+ dias)</small><b>${mastered}</b></div></div>
    <div class="mut small" style="margin:10px 0 4px">Itens por etapa (mesmo dia · 1 · 3 · 7 · 15 · 30 dias)</div>
    <div style="display:flex;gap:6px">${stages.map((v,i)=>`<div style="flex:1;text-align:center"><div class="chip" style="display:block;padding:4px 0">${v}</div><div class="mut small">${['0','1','3','7','15','30'][i]}d</div></div>`).join('')}</div>
    <button class="btn sec2" id="rv" style="margin-top:12px">🔁 Revisar agora (${srsDue().length})</button></div>`,'curso');
-  $('#b').onclick=curso;$('#rv').onclick=srsSession;
+  $('#b').onclick=curso;$('#rv').onclick=srsSession;document.querySelectorAll('.drl').forEach(b=>b.onclick=()=>ruleDrill(b.dataset.r));
 }
 
 /* ---------- integração com o app ---------- */
