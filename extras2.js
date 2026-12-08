@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ---------- OFFLINE / MODO VOO ---------- */
-const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./manifest.json','./icon-192.png'];
+const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./extras3.js','./manifest.json','./icon-192.png'];
 async function vooCheck(){
   const out={cached:0,miss:[],sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine};
   if(!('caches' in window)){out.miss=FILES.slice();return out}
