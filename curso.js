@@ -902,7 +902,7 @@ function lpFinishDay(){
   view='lesson';
   const act=minsActive(),cred=minsCredit();
   full(`<div class="res"><div class="big">${st.done?'🎓':'📚'}</div><h2>Dia ${n} concluído</h2>
-   <p class="mut" style="max-width:430px;margin:8px auto">${st.done?'Você passou no teste (meta de 80%). A próxima aula está liberada.':'Aula concluída, mas o teste ficou abaixo de 80%: refaça o teste para liberar a próxima.'}</p>
+   <p class="mut" style="max-width:430px;margin:8px auto">${st.done?(n>=DAYS?'Parabéns: você concluiu os 60 dias do curso! Veja o plano do próximo ciclo na aba Dados e mantenha a revisão diária.':'Você passou no teste (meta de 80%). A próxima aula está liberada.'):'Aula concluída, mas o teste ficou abaixo de 80%: refaça o teste para liberar a próxima.'}</p>
    <div class="stats"><span class="chip">⏱ ${cred}/90 min de aula hoje</span><span class="chip">🕒 ${act} min ativos</span><span class="chip">📝 ${st.best||0}%</span></div></div>
    <div style="display:grid;gap:10px;margin-top:8px">
    ${act<90?`<button class="btn sec2" id="ex">➕ Treino extra para completar os 90 min</button>`:''}

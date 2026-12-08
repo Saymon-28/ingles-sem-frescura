@@ -1,5 +1,5 @@
-const CACHE = 'isf-v27';
-const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'isf-v28';
+const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -12,13 +12,15 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Rede primeiro (pega atualizações), cache como reserva offline.
+// Rede primeiro (pega atualizações). Sem rede, ou com rede muito lenta (wi-fi de avião sem internet),
+// responde com o cache depois de 4 s.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request, { cache: 'no-store' }).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-      return res;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
-  );
+  const fromCache = () => caches.match(e.request).then(r => r || caches.match('./index.html'));
+  const net = fetch(e.request, { cache: 'no-store' }).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return res;
+  });
+  const slow = new Promise(res => setTimeout(() => caches.match(e.request).then(r => r ? res(r) : null), 4000));
+  e.respondWith(Promise.race([net.catch(() => fromCache()), slow]).then(r => r || net.catch(() => fromCache())));
 });
