@@ -590,7 +590,7 @@ function load(raw){
   if((S.v||0)<3){S.onboarded=false;S.v=3}
   if(S.v<4){S.theme='dark';S.v=4}
   if(!S.daily||S.daily.d!==today())S.daily={d:today(),words:0,speaks:0,convos:0,lesson:false,claimed:[]};
-  if(!MOODS[S.mood])S.mood='calma';
+  S.mood='calma';
 }
 function fitH(){
   const vv=window.visualViewport;let kb=0;
@@ -634,7 +634,7 @@ async function boot(){
   hoje();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 }
-const moodKey=()=>(S.mood==='durona'&&!S.adult)?'direta':S.mood;
+const moodKey=()=>'calma';
 const M=()=>MOODS[moodKey()];
 const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1;
 function touchStreak(){
@@ -998,7 +998,7 @@ function obWelcome(){
   obfull(`<div class="ob" style="text-align:center;padding-top:20px"><div class="obt" style="justify-content:flex-end">${ctl()}</div>
     <div style="display:grid;place-items:center;margin-top:10px">${mascot('calma',150)}</div>
     <h2 style="margin:18px 0 8px">Oi! Eu sou a sua professora.</h2>
-    <p class="mut" style="max-width:340px;margin:0 auto">Eu pergunto, ouço você falar e corrijo na hora, do jeito que você escolher. Leva 1 minuto para configurar, e dá para pular.</p></div>
+    <p class="mut" style="max-width:340px;margin:0 auto">Eu pergunto, ouço você falar e corrijo na hora, na hora. Leva 1 minuto para configurar, e dá para pular.</p></div>
     <div class="obf"><button class="lnk" id="skp" style="display:block;margin:0 auto 6px">Pular e começar agora</button><button class="btn" id="obn">Vamos lá</button></div>`);
   bindCtl();
   $('#obn').onclick=()=>{S.welcomed=true;save();obStep()};
@@ -1091,7 +1091,7 @@ function obStep(){
     obShell(asking('De que assuntos você mais quer falar? Marque quantos quiser.','calma')+optsHtml(INT_OPTS,st.v,true),()=>{S.interests=st.v;save();nx()});
     bindOpts(true,st);
   }else if(i===9){
-    moodStep();
+    OB.i++;obStep();
   }else{
     full(`<div class="res" style="padding-top:90px">${mascot(moodKey(),130)}<h2 style="margin-top:14px">Só um instante, estou montando sua lição…</h2></div>`);
     S.onboarded=true;save();
@@ -1166,11 +1166,9 @@ function hoje(){
     ${mod('tl','lab','Laboratório','Pronúncia, palavras e jogos')}
     ${mod('gprog','prog','Dados','Progresso e insights')}
   </div>
-  <div class="sec">Jeito do professor</div>${moodSwitch()}
   <div class="card2"><b>Nível de conversa: ${CEFR[c]} · ${esc(LVNAME[CEFR[c]])}</b><div class="bar"><i style="width:${pct}%"></i></div><small class="mut">${more?`${st.done}/${st.need} cenários com 70% ou mais para liberar o ${CEFR[c+1]}`:'Nível máximo liberado'}</small></div>
   <div class="sec">Missões de hoje</div>
   <div class="card2" style="padding:4px 14px">${MISSIONS.map(x=>{const v=Math.min(S.daily[x.k]||0,x.n),d=v>=x.n;return `<div class="mission ${d?'d':''}"><span>${d?'✅':'🎯'}</span><span style="min-width:150px">${x.t}</span><div class="bar ${d?'g':''}"><i style="width:${v/x.n*100}%"></i></div><span>${v}/${x.n}</span></div>`}).join('')}</div>`,'hoje');
-  bindMoodSwitch(()=>hoje());
   const inst=$('#inst');if(inst)inst.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;hoje()};
   const mx=$('#micx');if(mx)mx.onclick=()=>{S.micTipDone=true;save();hoje()};
   const ix=$('#iosx');if(ix)ix.onclick=()=>{S.iosTipDone=true;save();hoje()};
@@ -1664,7 +1662,6 @@ function perfil(){
   shell(`<div class="top"><h2>Perfil</h2></div>
   <div class="chips" style="margin-bottom:12px"><span class="chip">⭐ ${S.xp} XP</span><span class="chip">Nv ${lvl()}</span><span class="chip">🔥 ${streakNow()} dias</span><span class="chip">Nível ${S.level||'?'}</span></div>
   <div class="set"><label><span>Seu nome</span><input class="tx" id="nm" style="max-width:200px;padding:8px 10px;font-size:16px" value="${esc(S.name)}" maxlength="20"></label></div>
-  <div class="sec">Jeito da professora</div>${moodPicker()}
   <div class="set">
     <label><span>Português na explicação<small>Mostra traduções abertas ou escondidas</small></span><span class="seg" id="sp1"><button data-v="pt" class="${S.pt==='pt'?'on':''}">Com</button><button data-v="en" class="${S.pt==='en'?'on':''}">Menos</button></span></label>
     <label><span>Voz da professora</span><span class="seg" id="sp2"><button data-v="1" class="${S.voice?'on':''}">Ligada</button><button data-v="0" class="${!S.voice?'on':''}">Muda</button></span></label>
@@ -1672,7 +1669,7 @@ function perfil(){
     <label><span>Voz em inglês<small>Escolha uma voz do aparelho</small></span><select class="tx" id="vsel" style="max-width:170px;padding:8px;font-size:14px">${voicesEN().map(v=>`<option ${S.voiceName===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>padrão do aparelho</option>'}</select></label>
     <label><span>Resposta sugerida<small>Na conversa aleatória</small></span><span class="seg" id="sp5"><button data-v="always" class="${S.sugg!=='errors'?'on':''}">Sempre</button><button data-v="errors" class="${S.sugg==='errors'?'on':''}">Só se errar</button></span></label>
     <label><span>Ajuste da tela<small>Barra de baixo cortada? Suba a barra (agora: ${applyPad()} px)</small></span><span class="seg" id="sp4">${['auto',0,25,50,75].map(v=>`<button data-v="${v}" class="${String(S.padAdj===undefined?'auto':S.padAdj)===String(v)?'on':''}">${v==='auto'?'Auto':v}</button>`).join('')}</span></label>
-    <label><span>Refazer a configuração<small>Nível, metas e jeito da professora</small></span><button class="btn sm sec2" id="rt">Refazer</button></label>
+    <label><span>Refazer a configuração<small>Nível e metas</small></span><button class="btn sm sec2" id="rt">Refazer</button></label>
   </div>
   <div class="sec">Conversa livre (servidor com IA)</div>
   <div class="set">
