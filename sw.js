@@ -1,4 +1,4 @@
-const CACHE = 'isf-v15';
+const CACHE = 'isf-v16';
 const ASSETS = ['./', './index.html','./curso.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

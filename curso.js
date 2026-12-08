@@ -886,10 +886,10 @@ function blockStatus(L,b){const c=CS();if(c.blocks[L.n+'.'+b.k])return 'done';re
 
 function courseHomeCard(){
   const n=nextDay(),L=n&&LESSONS[n],due=srsDue().length,cr=minsCredit();
-  return `<button class="card2" id="gcurso" style="width:100%;text-align:left;display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>📚 Curso de 60 dias</b><span class="chip">${doneDays()}/${DAYS} dias</span></div>
-   <div style="margin-top:6px">${isSunday()&&!canStudyToday()?'😴 Domingo é descanso. Volte segunda para o Dia '+n+'.':L?`Dia ${n}: ${esc(PLAN_T[n-1])}`:'Todas as aulas disponíveis foram concluídas'}</div>
-   <div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,cr/90*100)}%"></i></div>
-   <div class="mut small" style="margin-top:4px">${cr}/90 min de aula hoje · ${due} ${due===1?'item':'itens'} para revisar</div></button>`;
+  return `<button class="card2 msn" id="gcurso"><div class="msnh"><span class="lab" style="margin:0">Missão de hoje</span><span class="chip">${doneDays()}/${DAYS} dias</span></div>
+   <div class="msnt">${isSunday()&&!canStudyToday()?'Domingo é descanso. Volte segunda para o Dia '+n+'.':L?`Dia ${n} · ${esc(PLAN_T[n-1])}`:'Todas as aulas disponíveis foram concluídas'}</div>
+   <div class="bar"><i style="width:${Math.min(100,cr/90*100)}%"></i></div>
+   <div class="mut small" style="margin-top:6px">${cr}/90 min de aula hoje · ${due} ${due===1?'item':'itens'} para revisar</div></button>`;
 }
 function curso(){
   const c=CS(),n=nextDay(),due=srsDue().length,cr=minsCredit(),L=n&&LESSONS[n];
