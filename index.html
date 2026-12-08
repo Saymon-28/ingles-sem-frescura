@@ -903,7 +903,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v31';
+const APP_VER='v32';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -1762,7 +1762,7 @@ function perfil(){
       toast(r.ok?'Conexão OK ✅':'Falhou: '+(j.error||r.status));
     }catch(e){toast('Falhou: '+e.message)}
   };
-  $('#reset').onclick=()=>{if(confirm('Apagar tudo mesmo? Vai recomeçar do zero.')){localStorage.removeItem(KEY);idbSet(null);load();applyTheme();hoje()}};
+  $('#reset').onclick=()=>{if(confirm('Apagar todo o progresso e recomeçar do zero? Servidor de IA, link da Uptime e lembrete são mantidos.')){const keep={api:S.api,theme:S.theme,voice:S.voice,voiceName:S.voiceName,rem:S.rem,up:S.up&&{url:S.up.url,days:{},run:null}};localStorage.removeItem(KEY);idbSet(null);load();Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)S[k]=keep[k]});save();applyTheme();toast('Tudo zerado. Servidor de IA, link da Uptime e lembrete foram mantidos.');hoje()}};
 }
 
 /* ============================================================
