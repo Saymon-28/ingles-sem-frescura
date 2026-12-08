@@ -664,7 +664,7 @@ function lpHead(b){
   const pct=Math.min(100,Math.round(done/Math.max(1,LP.total)*100));
   return `<div class="q-top"><button class="x" id="lx" aria-label="Sair">✕</button><div class="bar"><i style="width:${pct}%"></i></div><span class="chip">${b?BLK[b.k][0]+' '+b.min+' min':''}</span></div>`;
 }
-function bindExit(){const x=$('#lx');if(x)x.onclick=()=>{if(confirm('Sair da aula? O que você já respondeu fica salvo.')){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();const dr=LP&&LP.drill;LP=null;if(dr)return cursoPainel();cursoDia(LESSONS[EXN||1]?EXN:1)}}}
+function bindExit(){const x=$('#lx');if(x)x.onclick=()=>{if(confirm('Sair da aula? O que você já respondeu fica salvo.')){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();const dr=LP&&LP.drill;LP=null;if(dr)return typeof dr==='function'?dr():cursoPainel();cursoDia(LESSONS[EXN||1]?EXN:1)}}}
 let EXN=1;
 function teachScreen(b,html,skip){
   view='lesson';EXN=LP.n;
