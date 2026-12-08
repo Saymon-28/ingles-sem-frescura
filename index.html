@@ -885,6 +885,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
+const APP_VER='v19 · IA no curso';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -1689,6 +1690,7 @@ function perfil(){
     <p class="mut small" style="margin:0 0 8px">Seus dados ficam salvos neste aparelho. Para levar para outro navegador ou aparelho, copie o link de acesso e abra nele.</p>
     <div class="row"><button class="btn sec2 sm" id="bk">Copiar link de acesso</button><button class="btn sec2 sm" id="rs">Restaurar</button></div>
     <small class="mut" style="margin-top:8px">Salvamento: ${STG_OK?'funcionando':'bloqueado neste navegador'} · ${(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app instalado':'aberto no navegador'}</small>
+    <small class="mut" style="margin-top:4px">Versão do app: <b>${APP_VER}</b></small>
   </div>
   <button class="btn bad" id="reset" style="margin-top:8px">Apagar todo o progresso</button>`,'perfil');
   $('#mt').onclick=()=>{
