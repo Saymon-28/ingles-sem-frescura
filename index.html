@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inglês Sem Frescura</title>
-<meta name="description" content="Aprenda inglês do zero conversando com uma professora que não tem paciência pra você.">
+<title>Inglês Saymon</title>
+<meta name="description" content="Seu programa de inglês: aulas diárias de 90 minutos, correção na hora e acompanhamento da evolução.">
+<meta name="apple-mobile-web-app-title" content="Inglês Saymon">
 <meta name="theme-color" content="#070a14">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -342,6 +343,33 @@ input.type:focus,input.tx:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rg
 .achg>div span{display:block;font-size:26px;margin-bottom:2px}
 .achg>div.lock{opacity:.4;filter:grayscale(1)}
 @media (prefers-reduced-motion:reduce){.ach{animation:none}.kw{transition:none}}
+/* curso */
+.ringrow svg{flex:none}
+.teach h2{font-size:21px;margin:0 0 8px}
+.teach p,.teach li{line-height:1.5}
+.teach ul,.teach ol{padding-left:20px}
+.teach code{background:var(--card2);padding:2px 6px;border-radius:6px;font-size:.92em}
+.tbl{overflow-x:auto;margin:8px 0}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:var(--card2);text-align:left;padding:7px 9px;font-weight:700;font-size:12px;letter-spacing:.03em}
+.tbl td{padding:7px 9px;border-top:1px solid var(--line);vertical-align:top}
+.blank{display:inline-block;min-width:56px;border-bottom:2px solid var(--acc2);text-align:center;color:var(--acc2)}
+.line2{min-height:54px;display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:2px dashed var(--line);border-radius:14px;margin:12px 0;align-content:flex-start}
+.bank2{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip2{padding:9px 13px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:16px;color:var(--txt)}
+.chip2.on{background:var(--ub);border-color:var(--ubl)}
+.chip2:disabled{opacity:.25}
+.sheet.cs{max-height:82%;overflow-y:auto}
+.cstep{margin:8px 0;padding-top:8px;border-top:1px dashed var(--line);font-size:15px}
+.cstep>b:first-child{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--acc2);margin-bottom:2px}
+.cstep ul{margin:4px 0 0;padding-left:18px}
+.dayrow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.dayrow:last-child{border:0}
+.dayrow .mn{min-width:56px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--acc2)}
+.tarea{width:100%;min-height:130px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--txt);font:inherit;font-size:17px;outline:none;margin:14px 0;resize:vertical}
+.tarea:focus{border-color:var(--acc2)}
+details.cd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--card)}
+details.cd summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
@@ -590,6 +618,7 @@ const KEY='isf_v1';
 let S;
 const dayStr=off=>{const d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const today=()=>dayStr(0);
+function prevStudyStr(){const d=new Date();d.setDate(d.getDate()-1);return dayStr(d.getDay()===0?-2:-1)}
 function load(raw){
   try{S=JSON.parse(raw===undefined?localStorage.getItem(KEY):raw)}catch(e){}
   S=Object.assign({v:2,name:'',level:'',mood:'calma',adult:false,pt:'pt',voice:true,xp:0,streak:0,last:'',words:{},units:{},dlg:{},
@@ -646,10 +675,10 @@ const M=()=>MOODS[moodKey()];
 const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1;
 function touchStreak(){
   const t=today();if(S.last===t)return;
-  const y=dayStr(-1);
-  S.streak=S.last===y?S.streak+1:1;S.last=t;
+  const y=prevStudyStr();
+  S.streak=(S.last===y||S.last===dayStr(-1))?S.streak+1:1;S.last=t;
 }
-const streakNow=()=>{const y=dayStr(-1);return(S.last===today()||S.last===y)?S.streak:0};
+const streakNow=()=>{const y=prevStudyStr();return(S.last===today()||S.last===y||S.last===dayStr(-1))?S.streak:0};
 function award(xp){S.xp+=xp;dayRec().xp+=xp;touchStreak();save();achSoon()}
 function bump(k,n=1){
   S.daily[k]=(S.daily[k]||0)+n;
@@ -692,8 +721,8 @@ function localInsights(){
   if(f.conv>=5&&f.pt/f.conv>.1)out.push({ic:'🇧🇷',t:'Português no meio',d:'Você voltou ao português em algumas respostas. Use as palavras que já sabe em inglês, mesmo simples.'});
   if(f.conv>=5&&f.noconn/f.conv>.4)out.push({ic:'🔗',t:'Conectores',d:'Suas frases quase não usam “because”, “but” ou “so”. Eles fazem o inglês soar mais natural.'});
   const ww=weakWords(5);if(ww.length>=2)out.push({ic:'📖',t:'Palavras para revisar',d:ww.join(', ')+'.',act:'mix',al:'Revisão mista'});
-  const act=d7.filter(d=>agg([d]).n>0).length;
-  out.push({ic:'🔥',t:'Constância',d:`Você estudou em ${act} dos últimos 7 dias.${act<4?' Tente chegar a 5 para fixar o conteúdo.':' Ótimo ritmo!'}`});
+  const ds6=d7.filter(d=>new Date(d+'T12:00:00').getDay()!==0),act=ds6.filter(d=>agg([d]).n>0).length;
+  out.push({ic:'🔥',t:'Constância',d:`Você estudou em ${act} dos últimos ${ds6.length} dias de estudo (domingo é descanso).${act<4?' Tente chegar a 5 para fixar o conteúdo.':' Ótimo ritmo!'}`});
   return out;
 }
 function statsForAI(){
@@ -713,7 +742,7 @@ const ACH=[
  {id:'conv5',ic:'💬',t:'Papo de verdade',d:'5 respostas na conversa aleatória.',ok:()=>S.flags.conv>=5},
  {id:'scen1',ic:'🎭',t:'1º cenário',d:'Concluiu um cenário com 70% ou mais.',ok:()=>Object.values(S.dlg).some(v=>v>=70)},
  {id:'streak3',ic:'🔥',t:'3 dias seguidos',d:'Estudou 3 dias seguidos.',ok:()=>S.streak>=3},
- {id:'week',ic:'📅',t:'Semana completa',d:'Estudou nos últimos 7 dias.',ok:()=>lastDays(7).every(d=>agg([d]).n>0)},
+ {id:'week',ic:'📅',t:'Semana completa',d:'Estudou todos os dias de estudo da semana (domingo é descanso).',ok:()=>lastDays(7).filter(d=>new Date(d+'T12:00:00').getDay()!==0).every(d=>agg([d]).n>0)},
  {id:'xp100',ic:'⭐',t:'100 XP',d:'Chegou a 100 XP.',ok:()=>S.xp>=100},
  {id:'pron',ic:'🎙️',t:'Pronúncia afiada',d:'Uma frase com 90% ou mais na pronúncia.',ok:()=>(S.bestPron||0)>=.9},
  {id:'lvl',ic:'🔓',t:'Subiu de nível',d:'Liberou um novo nível de conversa.',ok:()=>curLevelIdx()>startIdx()},
@@ -893,7 +922,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
    NAVEGAÇÃO COM ABAS
    ============================================================ */
 let view='hoje';
-const TABS=[['hoje','🏠','Início'],['situ','🎭','Cenários'],['treinar','🏋️','Treinar'],['prog','📊','Progresso'],['perfil','👤','Perfil']];
+const TABS=[['hoje','🏠','Início'],['situ','🎭','Cenários'],['curso','📚','Curso'],['prog','📊','Progresso'],['perfil','👤','Perfil']];
 const toTop=()=>{const v=app.querySelector('.view');if(v)v.scrollTop=0};
 function shell(inner,tab){
   view=tab;
@@ -902,7 +931,7 @@ function shell(inner,tab){
   toTop();
 }
 function full(inner){app.innerHTML=`<div class="view"><div class="wrap nt">${inner}</div></div>`;toTop()}
-function go(t){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();({hoje,situ,treinar,prog,perfil})[t]()}
+function go(t){stopListen();if('speechSynthesis' in window)speechSynthesis.cancel();({hoje,curso,situ,treinar,prog,perfil})[t]()}
 
 
 /* ============================================================
@@ -1137,12 +1166,13 @@ function hoje(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const c=curLevelIdx(),st=lvStats(CEFR[c]),more=c<CEFR.length-1,pct=more?Math.min(100,st.done/st.need*100):100;
   shell(`
-  <div class="top"><div class="logo">Inglês <b>Sem Frescura</b></div><div class="chips"><span class="chip">🔥 ${sn}</span><span class="chip">⭐ ${S.xp}</span></div></div>
+  <div class="top"><div class="logo">Inglês <b>Saymon</b></div><div class="chips"><span class="chip">🔥 ${sn}</span><span class="chip">⭐ ${S.xp}</span></div></div>
   ${(!standalone&&deferredInstall)?`<div class="install"><span>Instale o app na tela inicial</span><button class="btn sm" id="inst">Instalar</button></div>`:''}
   ${warnHtml()}
   ${S.tipDone?'':`<div class="tip"><b>👋 Comece por aqui</b><br>Toque em <b>Conversa aleatória</b>. Eu pergunto, você responde (falando ou digitando) e eu corrijo na hora. Escolha abaixo o meu jeito de corrigir.<button class="lnk" id="tipx">Entendi</button></div>`}
   <div class="hero"><div class="herorow">${mascot(moodKey(),92)}<div><h2>${S.name?esc(S.name)+'!':'Oi!'}</h2><p class="quote">“${esc(m.hello)}”</p></div></div></div>
   <div class="sec" style="margin-top:0">Jeito da professora</div>${moodSwitch()}
+  ${courseHomeCard()}
   <button class="btn big" id="rc">💬 Conversa aleatória</button>
   <p class="mut small" style="text-align:center;margin:6px 0 14px">Perguntas variadas no seu nível. ${S.api.url?'Com IA.':'Funciona sem servidor.'}</p>
   <div class="row">
@@ -1150,6 +1180,7 @@ function hoje(){
     <button class="btn sec2" id="daily">${S.daily.lesson?'✅':'▶'} Lição do dia<small>${S.daily.lesson?'Feita hoje':'cerca de 8 min'}</small></button>
   </div>
   <div class="card2" style="margin-top:14px"><b>Nível de conversa: ${CEFR[c]} · ${esc(LVNAME[CEFR[c]])}</b><div class="bar" style="margin-top:8px"><i style="width:${pct}%"></i></div><small class="mut">${more?`${st.done}/${st.need} cenários com 70% ou mais para liberar o ${CEFR[c+1]}`:'Nível máximo liberado'}</small></div>
+  <button class="lnk" id="tl" style="display:block;margin:0 auto 10px">🏋️ Treino livre: pronúncia, palavras e jogos</button>
   ${(()=>{const t=agg([today()]),g=goalActs();return `<button class="card2" id="gprog" style="width:100%;text-align:left;display:block"><div class="ringrow">${ring(t.n/g,t.n+'/'+g)}<div style="flex:1"><b>Hoje no app</b><div class="mut small">${t.n?t.p+'% de acerto · ':''}meta de ${g} atividades</div><div class="mut small" style="margin-top:4px;color:var(--acc2)">Ver progresso e insights →</div></div></div></button>`})()}
   <div class="sec">Missões de hoje</div>
   <div class="card2" style="padding:4px 14px">${MISSIONS.map(x=>{const v=Math.min(S.daily[x.k]||0,x.n),d=v>=x.n;return `<div class="mission ${d?'d':''}"><span>${d?'✅':'🎯'}</span><span style="min-width:150px">${x.t}</span><div class="bar ${d?'g':''}"><i style="width:${v/x.n*100}%"></i></div><span>${v}/${x.n}</span></div>`}).join('')}</div>`,'hoje');
@@ -1159,6 +1190,8 @@ function hoje(){
   const ix=$('#iosx');if(ix)ix.onclick=()=>{S.iosTipDone=true;save();hoje()};
   const tx=$('#tipx');if(tx)tx.onclick=()=>{S.tipDone=true;save();hoje()};
   $('#rc').onclick=rcStart;
+  $('#gcurso').onclick=()=>go('curso');
+  $('#tl').onclick=()=>go('treinar');
   $('#gprog').onclick=()=>go('prog');
   $('#a-scen').onclick=()=>nx?scenIntro(nx):go('situ');
   $('#daily').onclick=daily;
@@ -1560,9 +1593,9 @@ function ring(p,txt){
   const r=34,c=2*Math.PI*r;
   return `<svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="Meta do dia"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--card2)" stroke-width="9"/><circle cx="46" cy="46" r="${r}" fill="none" stroke="url(#rg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-Math.min(1,p))).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="16" font-weight="800" fill="var(--txt)">${txt}</text></svg>`;
 }
-function evoChart(ds){
+function evoChart(ds,kind){
   const W=320,H=160,L=30,Rr=8,T=12,B=24,iw=W-L-Rr,ih=H-T-B;
-  const st=ds.map(d=>agg([d])),maxN=Math.max(4,...st.map(x=>x.n));
+  const st=ds.map(d=>agg([d],kind)),maxN=Math.max(4,...st.map(x=>x.n));
   const x=i=>L+iw*(i+.5)/ds.length,yA=p=>T+ih*(1-p/100),yN=n=>T+ih*(1-n/maxN),bw=iw/ds.length*.6;
   const pts=st.map((s,i)=>s.n?[x(i),yA(s.p),s.p]:null).filter(Boolean);
   const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
@@ -1597,6 +1630,7 @@ function prog(){
     <div class="kpi"><small>XP total</small><b>${S.xp}</b><span class="dl mut">Nível ${lvl()}</span></div>
     <div class="kpi"><small>Nível de conversa</small><b>${CEFR[curLevelIdx()]}</b><span class="dl mut">${esc(LVNAME[CEFR[curLevelIdx()]])}</span></div>
   </div>
+  <button class="card2" id="gcp" style="width:100%;text-align:left;display:block"><b>📚 Curso: ${doneDays()}/60 dias</b><div class="mut small">${(()=>{const a=agg(lastDays(30),'course');return a.n?a.p+'% de acerto no curso nos últimos 30 dias':'Comece o Dia 1 para ver sua evolução'})()}</div><div class="mut small" style="color:var(--acc2);margin-top:4px">Ver o painel do curso →</div></button>
   <div class="sec">Evolução diária</div>
   <div class="chart">${evoChart(d14)}<p class="mut small" style="margin:4px 4px 0">Linha: % de acerto. Barras: quantidade de atividades. Últimos 14 dias.</p></div>
   <div class="card2" style="padding:4px 14px">${rows}</div>
@@ -1611,6 +1645,7 @@ function prog(){
   <div class="card2" style="padding:4px 14px">${errs.length?errs.map(x=>`<div class="ins"><span class="ic">✏️</span><div><b>${esc(x.a||'')}</b>${x.c?`<small>✅ ${esc(x.c)}</small>`:''}<small>${esc(x.q||'')}</small></div></div>`).join(''):'<p class="mut small" style="margin:12px 0">Nenhum erro registrado ainda. Faça uma conversa aleatória.</p>'}</div>`,'prog');
   app.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>({rc:rcStart,mix:()=>startQuiz({id:'mix',title:'Revisão mista',items:null}),scen:()=>nextScen()?scenIntro(nextScen()):go('situ'),pron:()=>pronDrill({n:5})})[b.dataset.act]());
   const g=$('#aigen');if(g)g.onclick=()=>aiInsights(g);
+  $('#gcp').onclick=cursoPainel;
   const s=$('#aiset2');if(s)s.onclick=()=>go('perfil');
 }
 async function aiInsights(btn){
@@ -1981,9 +2016,10 @@ function rcEnd(){
 /* ============================================================
    INÍCIO
    ============================================================ */
-boot();
+addEventListener('DOMContentLoaded',boot);
 addEventListener('hashchange',()=>{if(/^#r=/.test(location.hash))location.reload()});
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
+<script src="curso.js"></script>
 </body>
 </html>
