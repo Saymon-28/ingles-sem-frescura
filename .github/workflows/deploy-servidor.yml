@@ -1,0 +1,22 @@
+name: Atualizar servidor da IA (Cloudflare)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'servidor/**'
+      - '.github/workflows/deploy-servidor.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar o worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: servidor
+          command: deploy worker.js --name ingles-professora --compatibility-date 2025-01-01 --keep-vars

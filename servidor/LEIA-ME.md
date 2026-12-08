@@ -30,3 +30,13 @@ Melhor qualidade, cobrado por uso. Crie a chave em https://console.anthropic.com
 ## No app
 **Perfil → Conversa livre**: cole o endereço e a senha, toque em **Salvar** e **Testar conexão**.
 Depois use **Conversa aleatória**, **Crie seu próprio cenário** (aba Cenários) e **Gerar análise** (aba Progresso).
+
+## Atualização automática do servidor
+Sempre que o arquivo `servidor/worker.js` muda no GitHub, o servidor na Cloudflare é atualizado sozinho
+(workflow `.github/workflows/deploy-servidor.yml`). Para isso funcionar, crie uma vez dois segredos no repositório
+(**Settings → Secrets and variables → Actions → New repository secret**):
+
+- `CLOUDFLARE_API_TOKEN`: em https://dash.cloudflare.com/profile/api-tokens → **Create Token** → modelo **Edit Cloudflare Workers**.
+- `CLOUDFLARE_ACCOUNT_ID`: aparece na página inicial do painel da Cloudflare (**Account ID**) ou na barra lateral de Workers & Pages.
+
+As variáveis do servidor (chave, senha, origem) continuam guardadas na Cloudflare e não são apagadas.
