@@ -578,29 +578,41 @@ function corrCard(ex,inp,g){
     const parts=(g.errs||[]).map(e=>e[2]).concat((g.miss||[]).map(n=>n.tip)).concat(g.short?['A resposta ficou curta para o que foi pedido.']:[]).concat(g.pt?['Escreva em inglês.']:[]);
     why=parts.length?parts.join(' '):'Está quase lá. Compare com o modelo.';
   }
+  if(g.ai&&ex.t==='write')why=g.ai.why||(g.pts<1?'Quase lá. Compare com a forma corrigida.':why);
   if(ex.t==='kw')why='A resposta não cita a informação principal do texto. Releia o trecho e procure por ela.';
   const correct=g.ans?`<b>${esc(g.ans)}</b> <button class="sp" data-say="${esc(ex.t==='voc'?'':String(g.ans))}" ${ex.t==='voc'?'style="display:none"':''}>🔊</button>`:'';
   const fixed=(ex.t==='write'&&g.fixed)?`<div class="cstep"><b>Sua frase corrigida</b><div>${esc(g.fixed)}</div></div>`:'';
+  if(g.ai&&ex.t==='write'){
+    const A=g.ai;
+    return `<div class="cstep"><b>1 · Você escreveu</b><div>${esc(inp)}</div></div>
+   <div class="cstep"><b>2 · Por que está errado</b><div>${esc(why)}</div></div>
+   <div class="cstep"><b>3 · Forma correta</b><div><b>${esc(A.corrected||g.ans||'')}</b> <button class="sp" data-say="${esc(A.corrected||'')}">🔊</button></div></div>
+   ${A.rule?`<div class="cstep"><b>4 · Regra</b><div>${esc(A.rule)}</div></div>`:''}
+   ${(A.examples||[]).length?`<div class="cstep"><b>5 · Mais três exemplos</b><ul>${A.examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   <div class="mut small" style="margin-top:6px">✨ Corrigido pela IA · nota ${g.score}%</div>`;
+  }
   return `<div class="cstep"><b>1 · Você escreveu</b><div>${you}</div></div>
    <div class="cstep"><b>2 · Por que está errado</b><div>${esc(why)}</div></div>
    ${ex.t==='match'?'':`<div class="cstep"><b>3 · Forma correta</b><div>${correct}</div></div>`}${fixed}
    ${R?`<div class="cstep"><b>4 · Regra</b><div><b>${esc(R.n)}.</b> ${esc(R.rule)}</div></div>
    <div class="cstep"><b>5 · Mais três exemplos</b><ul>${R.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
 }
-function vfRun(ex){
-  const R=RCD[ex.r];if(!R)return;
-  const f=pick(R.fu);
+function vfRun(ex,g){
+  const R=RCD[ex.r];
+  const aiC=g&&g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length?g.ai.check:null;
+  if(!R&&!aiC)return;
+  const f=aiC||pick(R.fu);
   const md=modal(`<h2>6 · Exercício de verificação</h2><p style="color:var(--txt);font-size:18px">${esc(f.q.replace('___','_____'))}</p><input class="tx" id="vfi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sua resposta">
    <div id="vfr" style="margin:10px 0"></div><div class="row"><button class="btn sec2" id="vfn">Não sei</button><button class="btn" id="vfo">Verificar</button></div>`);
   let done=false;
   const fin=inp=>{
     if(done){md.remove();return}
     const ok=inp!==null&&f.a.some(a=>exactEq(a,inp)||(f.q.includes('___')&&exactEq(f.q.replace('___',a),inp)));
-    const r=CS().rules[ex.r]||(CS().rules[ex.r]=[0,0]);r[0]++;r[1]+=ok?1:0;
+    if(ex.r){const r=CS().rules[ex.r]||(CS().rules[ex.r]=[0,0]);r[0]++;r[1]+=ok?1:0}
     track('course',ok?1:0);if(ok)award(3);
     $('#vfr').innerHTML=ok?`<b style="color:var(--ok)">✅ Isso! Agora sim.</b>`:`<b style="color:var(--bad)">❌ A resposta é: ${esc(f.q.includes('___')?f.q.replace('___',f.a[0]):f.a[0])}</b><div class="mut small">Releia a regra e tente de novo mais tarde: ela volta na sua revisão.</div>`;
     done=true;$('#vfo').textContent='Continuar';$('#vfn').style.display='none';
-    if(!ok)srsAdd('r:'+ex.r,{k:'r',rule:ex.r,l:ex.ln||0});save();
+    if(!ok&&ex.r&&RCD[ex.r])srsAdd('r:'+ex.r,{k:'r',rule:ex.r,l:ex.ln||0});save();
   };
   $('#vfo').onclick=()=>{if(done)return md.remove();const v=$('#vfi').value.trim();if(!v)return toast('Escreva a resposta.');fin(v)};
   $('#vfn').onclick=()=>fin(null);
@@ -676,7 +688,31 @@ function blockDone(){
   if(b.k==='diag')return diagSummary();
   lpBlock();
 }
+async function aiGradeWrite(ex,inp){
+  if(!S.api||!S.api.url||ex.t!=='write'||!String(inp||'').trim())return null;
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),18000);
+  try{
+    const r=await fetch(S.api.url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-App-Token':S.api.token||''},body:JSON.stringify({mode:'grade',level:S.level||'A1',pt:S.pt||'pt',task:ex.q,model:ex.m,answer:inp})});
+    if(!r.ok)return null;
+    const d=await r.json();
+    if(d.error||d.score==null)return null;
+    return d;
+  }catch(e){return null}finally{clearTimeout(to)}
+}
 function exSubmitLesson(ex,inp){
+  if(ex.t==='write'&&S.api&&S.api.url&&String(inp||'').trim()){
+    const ov=document.createElement('div');ov.className='modal';ov.innerHTML='<div style="text-align:center"><div class="typing" style="margin:0 auto 10px"><span></span><span></span><span></span></div><b>A IA está corrigindo…</b></div>';app.appendChild(ov);
+    aiGradeWrite(ex,inp).then(d=>{
+      ov.remove();
+      const g=gradeEx(ex,inp);
+      if(d){const sc=d.score;g.ai=d;g.score=sc;g.pts=sc>=80?1:sc>=55?.5:0;g.fixed=d.corrected||'';g.ans=g.ans||d.corrected;}
+      else toast('IA indisponível agora: usei a correção do app.');
+      if(ex.srs)srsAnswer(ex.srs,g.pts>=1);
+      recordEx(ex,g);
+      showFb(ex,inp,g,()=>{LP.ei++;lpEx()});
+    });
+    return;
+  }
   const g=gradeEx(ex,inp);
   if(ex.srs)srsAnswer(ex.srs,g.pts>=1);
   recordEx(ex,g);
@@ -688,14 +724,14 @@ function showFb(ex,inp,g,next){
   const sheet=document.createElement('div');
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
-   ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>`:''):corrCard(ex,inp,g)}
-   <div class="row" style="margin-top:12px">${(!ok&&ex.r&&RCD[ex.r])?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
+   ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
+   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
   if(!ok&&g.ans&&ex.t!=='voc'&&!['speak','write','kw','lq','match'].includes(ex.t))speak(String(g.ans),0,1);
   const go=()=>{sheet.remove();document.removeEventListener('keydown',onk);next()};
   const onk=e=>{if(!sheet.isConnected){document.removeEventListener('keydown',onk);return}if(e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();go()}};
   $('#cont').onclick=go;
-  const vf=$('#vf');if(vf)vf.onclick=()=>vfRun(ex);
+  const vf=$('#vf');if(vf)vf.onclick=()=>vfRun(ex,g);
   setTimeout(()=>{if(sheet.isConnected)document.addEventListener('keydown',onk)},80);
 }
 

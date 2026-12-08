@@ -53,9 +53,21 @@ function chatPrompt({ mood, adult, level, pt, name, topic, scenario }) {
       ? 'Write explanations and corrections in Brazilian Portuguese; keep the conversation itself in English.'
       : 'Keep explanations minimal and mostly in English; use Portuguese only when the student is lost.',
     'Every reply must keep the conversation going with one short question. Max 60 words in "reply".',
-    'Always evaluate the student last message (if any): "corrected" = the student sentence fixed (or the same sentence if it was already correct); "suggestion" = a more natural or richer way to say it; "correction" = a short explanation in Portuguese of what was wrong (null if nothing); "score" = 0-100 for grammar, vocabulary and naturalness. If there is no student message yet, set corrected, suggestion, correction and score to null.',
+    'Always evaluate the student last message (if any): "corrected" = the student sentence fixed (or the same sentence if it was already correct); "suggestion" = a more natural or richer way to say it; "correction" = ONE or TWO short sentences in Portuguese saying what was wrong and the rule, never repeating the corrected sentence (null if nothing); "score" = 0-100 for grammar, vocabulary and naturalness. If there is no student message yet, set corrected, suggestion, correction and score to null.',
     '"translation" is a Brazilian Portuguese translation of "reply".',
     'Output ONLY valid JSON: {"reply": string, "correction": string|null, "corrected": string|null, "suggestion": string|null, "translation": string, "score": number|null}. No markdown.'
+  ].join('\n');
+}
+
+
+function gradePrompt({ level, pt }) {
+  return [
+    'You are "Professora", a strict but kind English teacher for Brazilian Portuguese speakers, grading ONE written answer from a course exercise.',
+    `CEFR level of the student: ${level}. Judge grammar, spelling, word choice and whether the answer does what the task asks. Ignore capitalization and missing final punctuation. Do not penalize correct alternatives that differ from the model answer.`,
+    'You receive JSON: {"task": the exercise instruction, "model": an example good answer, "answer": what the student wrote}.',
+    'Be precise: only flag real errors, and never invent errors. If the answer is correct, score 90-100.',
+    pt === 'en' ? 'Write explanations in simple English.' : 'Write all explanations in Brazilian Portuguese (English only for example sentences).',
+    'Output ONLY valid JSON: {"score": number 0-100, "why": string (1-3 short sentences: what is wrong and why; empty string if correct), "corrected": string (the student answer fixed with minimal changes; same text if already correct), "rule": string (the grammar rule in one short sentence, empty if correct), "examples": [3 short English example sentences using the rule, empty list if correct], "tip": string (one short sentence of praise or advice), "check": {"q": string (a new fill-in-the-blank English sentence with ___ testing the same point; empty if correct), "a": [accepted answers for the blank]}}. No markdown.'
   ].join('\n');
 }
 
@@ -130,6 +142,24 @@ export default {
     };
 
     try {
+      if (body.mode === 'grade') {
+        const payload = clip(JSON.stringify({ task: clip(body.task, 300), model: clip(body.model, 300), answer: clip(body.answer, 600) }), 1400);
+        const text = await llm(env, gradePrompt(opts), [{ role: 'user', content: payload }], 700);
+        const o = parseJSON(text);
+        if (!o) throw new Error('resposta inválida da IA');
+        const sc = Number(o.score);
+        const ck = o.check && typeof o.check === 'object' ? o.check : {};
+        return json({
+          score: Number.isFinite(sc) ? Math.max(0, Math.min(100, Math.round(sc))) : null,
+          why: clip(o.why, 500),
+          corrected: clip(o.corrected, 400),
+          rule: clip(o.rule, 300),
+          examples: list(o.examples, 3, 200),
+          tip: clip(o.tip, 250),
+          check: { q: clip(ck.q, 200), a: list(ck.a, 4, 80) }
+        }, 200, cors);
+      }
+
       if (body.mode === 'insights') {
         const stats = clip(JSON.stringify(body.stats || {}), 6000);
         const text = await llm(env, insightPrompt(opts), [{ role: 'user', content: stats }], 900);
