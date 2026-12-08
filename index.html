@@ -333,6 +333,23 @@ details.cd summary{cursor:pointer;font-weight:700}
 .achg>div{background:var(--card);border:1px solid var(--line2);border-radius:10px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.25}
 .achg>div span{display:block;font-size:26px;margin-bottom:2px}
 .achg>div.lock{opacity:.4;filter:grayscale(1)}
+
+/* ---------- perfil ---------- */
+.pfh{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:12px;background:var(--hero);border:1px solid var(--line2);border-radius:var(--r)}
+.pfav{flex:none;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:#021018;background:var(--grad);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line2),0 0 26px var(--glow)}
+.pfi{flex:1;min-width:0}
+.pfname{width:100%;border:0;border-bottom:1px dashed var(--line2);background:transparent;color:var(--txt);font-size:22px;font-weight:800;padding:0 0 2px;outline:none}
+.pfname:focus{border-bottom-color:var(--acc)}
+.pfs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.pfs>div{display:grid;gap:2px;text-align:center;padding:10px 4px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.pfs b{font-family:var(--mono);font-size:19px}
+.pfs small{color:var(--mut);font-size:11px}
+.pfr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pfr:last-child{border:0}
+.pfr .seg{flex-wrap:nowrap;flex:none}.seg button{white-space:nowrap}.pfr>span:first-child{min-width:0}
+.pfr small{display:block;color:var(--mut);font-size:12px}
+.pfv{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono)}
+.pfv b{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.orb .r1,.orb .r2,.orb .cr,.mas,.hdr:after,.tabs .core.on i,.typing span,.mic.on,.micb.on,.shake{animation:none}.ach{animation:none}.kw{transition:none}}
 
 </style>
@@ -608,7 +625,7 @@ function autoPad(){
   return IOS_TOP[screen.height]||47;
 }
 function applyPad(){
-  const v=(S&&S.padAdj!==undefined&&S.padAdj!=='auto')?+S.padAdj:autoPad();
+  const v=autoPad();
   document.documentElement.style.setProperty('--pad-b',v+'px');
   return v;
 }
@@ -886,7 +903,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v21';
+const APP_VER='v22';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -1660,41 +1677,51 @@ async function aiInsights(btn){
 /* ============================================================
    PERFIL
    ============================================================ */
+function pfRow(t,sub,ctl){return `<label class="pfr"><span>${t}${sub?`<small>${sub}</small>`:''}</span>${ctl}</label>`}
 function perfil(){
-  shell(`<div class="top"><h2>Perfil</h2></div>
-  <div class="chips" style="margin-bottom:12px"><span class="chip">⭐ ${S.xp} XP</span><span class="chip">Nv ${lvl()}</span><span class="chip">🔥 ${streakNow()} dias</span><span class="chip">Nível ${S.level||'?'}</span></div>
-  <div class="set"><label><span>Seu nome</span><input class="tx" id="nm" style="max-width:200px;padding:8px 10px;font-size:16px" value="${esc(S.name)}" maxlength="20"></label></div>
+  const L=lvl(),base=40*(L-1)*(L-1),next=40*L*L,pct=Math.max(0,Math.min(100,(S.xp-base)/(next-base)*100));
+  const ini=(S.name||'?').trim().charAt(0).toUpperCase()||'?';
+  const sa=(typeof matchMedia!=='undefined')&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+  shell(`<div class="top"><h2>Perfil</h2><span class="chip">${S.api.url?'IA ligada':'modo local'}</span></div>
+  <div class="pfh"><div class="pfav">${esc(ini)}</div><div class="pfi"><input class="pfname" id="nm" value="${esc(S.name)}" maxlength="20" placeholder="Seu nome" aria-label="Seu nome"><div class="mut small">${S.level?'Nível '+S.level+' · ':''}Nv ${L}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="mut small" style="margin-top:4px">${S.xp} XP · faltam ${Math.max(0,next-S.xp)} para o Nv ${L+1}</div></div></div>
+  <div class="pfs"><div><b>${streakNow()}</b><small>dias seguidos</small></div><div><b>${S.xp}</b><small>XP total</small></div><div><b>${(typeof doneDays==='function')?doneDays():0}/60</b><small>dias do curso</small></div></div>
+  <div class="sec">Estudo</div>
   <div class="set">
-    <label><span>Português na explicação<small>Mostra traduções abertas ou escondidas</small></span><span class="seg" id="sp1"><button data-v="pt" class="${S.pt==='pt'?'on':''}">Com</button><button data-v="en" class="${S.pt==='en'?'on':''}">Menos</button></span></label>
-    <label><span>Voz da professora</span><span class="seg" id="sp2"><button data-v="1" class="${S.voice?'on':''}">Ligada</button><button data-v="0" class="${!S.voice?'on':''}">Muda</button></span></label>
-    <label><span>Tema</span><span class="seg" id="sp3"><button data-v="light" class="${S.theme!=='dark'?'on':''}">Claro</button><button data-v="dark" class="${S.theme==='dark'?'on':''}">Escuro</button></span></label>
-    <label><span>Voz em inglês<small>Escolha uma voz do aparelho</small></span><select class="tx" id="vsel" style="max-width:170px;padding:8px;font-size:14px">${voicesEN().map(v=>`<option ${S.voiceName===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>padrão do aparelho</option>'}</select></label>
-    <label><span>Resposta sugerida<small>Na conversa aleatória</small></span><span class="seg" id="sp5"><button data-v="always" class="${S.sugg!=='errors'?'on':''}">Sempre</button><button data-v="errors" class="${S.sugg==='errors'?'on':''}">Só se errar</button></span></label>
-    <label><span>Ajuste da tela<small>Barra de baixo cortada? Suba a barra (agora: ${applyPad()} px)</small></span><span class="seg" id="sp4">${['auto',0,25,50,75].map(v=>`<button data-v="${v}" class="${String(S.padAdj===undefined?'auto':S.padAdj)===String(v)?'on':''}">${v==='auto'?'Auto':v}</button>`).join('')}</span></label>
-    <label><span>Refazer a configuração<small>Nível e metas</small></span><button class="btn sm sec2" id="rt">Refazer</button></label>
+    ${pfRow('Português na explicação','Traduções abertas ou escondidas',`<span class="seg" id="sp1"><button data-v="pt" class="${S.pt==='pt'?'on':''}">Com</button><button data-v="en" class="${S.pt==='en'?'on':''}">Menos</button></span>`)}
+    ${pfRow('Resposta sugerida','Na conversa aleatória',`<span class="seg" id="sp5"><button data-v="always" class="${S.sugg!=='errors'?'on':''}">Sempre</button><button data-v="errors" class="${S.sugg==='errors'?'on':''}">Só se errar</button></span>`)}
+    ${pfRow('Refazer a configuração','Nível e metas','<button class="btn sm sec2" id="rt">Refazer</button>')}
   </div>
-  <div class="sec">Conversa livre (servidor com IA)</div>
+  <div class="sec">Som e aparência</div>
   <div class="set">
-    <p class="mut" style="margin:0 0 8px;font-size:14px">Cole aqui o endereço do seu servidor e a senha que você definiu nele. Isso fica guardado só neste aparelho.</p>
+    ${pfRow('Voz da professora','',`<span class="seg" id="sp2"><button data-v="1" class="${S.voice?'on':''}">Ligada</button><button data-v="0" class="${!S.voice?'on':''}">Muda</button></span>`)}
+    ${pfRow('Voz em inglês','Uma voz do aparelho',`<select class="tx" id="vsel" style="max-width:170px;padding:8px;font-size:14px">${voicesEN().map(v=>`<option ${S.voiceName===v.name?'selected':''}>${esc(v.name)}</option>`).join('')||'<option>padrão do aparelho</option>'}</select>`)}
+    ${pfRow('Tema','',`<span class="seg" id="sp3"><button data-v="light" class="${S.theme!=='dark'?'on':''}">Claro</button><button data-v="dark" class="${S.theme==='dark'?'on':''}">Escuro</button></span>`)}
+  </div>
+  <div class="sec">Inteligência artificial</div>
+  <div class="set">
+    <p class="mut small" style="margin:0 0 8px">Endereço do servidor e senha. Ficam guardados só neste aparelho.</p>
     <input class="tx" id="au" placeholder="https://seu-servidor.workers.dev" value="${esc(S.api.url)}" style="margin-bottom:8px;font-size:15px" autocapitalize="none" spellcheck="false">
     <input class="tx" id="at" type="password" placeholder="Senha do servidor" value="${esc(S.api.token)}" style="margin-bottom:8px;font-size:15px">
     <div class="row"><button class="btn sec2 sm" id="sv">Salvar</button><button class="btn sec2 sm" id="ts">Testar conexão</button></div>
   </div>
   <div class="sec">Microfone</div>
   <div class="set">
-    <p class="mut small" style="margin:0 0 8px">Toque em testar e fale uma frase em inglês. Você vê abaixo o que o navegador entendeu e, se houver erro, o motivo.</p>
+    <p class="mut small" style="margin:0 0 8px">Toque em testar e fale uma frase em inglês. Você vê o que o navegador entendeu e, se houver erro, o motivo.</p>
     <button class="btn sec2 sm" id="mt">🎙️ Testar microfone</button>
     <div id="mtr" class="note small" style="margin-top:10px">${(()=>{const e=envInfo();return `Voz: <b>${e.sr?'disponível':'indisponível neste navegador'}</b> · Modo: <b>${e.standalone?'app instalado':'navegador'}</b>${e.inapp?' · <b>navegador dentro de outro app</b>':''}`})()}</div>
   </div>
-  <div class="sec">Salvar meu progresso</div>
+  <div class="sec">Meus dados</div>
   <div class="set">
-    <p class="mut small" style="margin:0 0 8px">Seus dados ficam salvos neste aparelho. Para levar para outro navegador ou aparelho, copie o link de acesso e abra nele.</p>
+    <p class="mut small" style="margin:0 0 8px">Seu progresso fica salvo neste aparelho. Para levar a outro, copie o link de acesso e abra nele.</p>
     <div class="row"><button class="btn sec2 sm" id="bk">Copiar link de acesso</button><button class="btn sec2 sm" id="rs">Restaurar</button></div>
-    <small class="mut" style="margin-top:8px">Salvamento: ${STG_OK?'funcionando':'bloqueado neste navegador'} · ${(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app instalado':'aberto no navegador'}</small>
-    <small class="mut" style="margin-top:4px">Versão do app: <b>${APP_VER}</b></small>
+    <small class="mut" style="margin-top:8px">Salvamento: ${STG_OK?'funcionando':'bloqueado neste navegador'} · ${sa?'app instalado':'aberto no navegador'}</small>
+  </div>
+  <div class="sec">Sobre o app</div>
+  <div class="set">
+    <div class="pfv"><span>Versão</span><b>${APP_VER}</b></div>
     <button class="btn sm sec2" id="upd" style="margin-top:8px">🔄 Buscar atualização do app</button>
   </div>
-  <button class="btn bad" id="reset" style="margin-top:8px">Apagar todo o progresso</button>`,'perfil');
+  <button class="btn bad" id="reset" style="margin-top:14px">Apagar todo o progresso</button>`,'perfil');
   $('#mt').onclick=()=>{
     const box=$('#mtr'),btn=$('#mt');
     if(btn.classList.contains('on')){stopListen();btn.classList.remove('on');return}
@@ -1716,14 +1743,12 @@ function perfil(){
       catch(e){toast('Código inválido')}
     };
   };
-  bindMoodPicker(()=>perfil());
   $('#nm').onchange=e=>{S.name=e.target.value.trim();save()};
   $('#sp1').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.pt=v;save();perfil()};
   $('#sp2').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.voice=v==='1';save();perfil()};
   $('#rt').onclick=()=>onboarding(0);
   $('#vsel').onchange=e=>{S.voiceName=e.target.value;save();pickVoice();speak('Hello! Nice to meet you.',0,1)};
   $('#sp5').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.sugg=v;save();perfil()};
-  $('#sp4').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.padAdj=v==='auto'?'auto':+v;save();applyPad();perfil()};
   $('#sp3').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.theme=v;save();applyTheme();perfil()};
   $('#upd').onclick=forceUpdate;
   const saveApi=()=>{S.api={url:$('#au').value.trim(),token:$('#at').value};save()};
