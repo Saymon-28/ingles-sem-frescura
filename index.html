@@ -886,7 +886,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v20';
+const APP_VER='v21';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -1692,6 +1692,7 @@ function perfil(){
     <div class="row"><button class="btn sec2 sm" id="bk">Copiar link de acesso</button><button class="btn sec2 sm" id="rs">Restaurar</button></div>
     <small class="mut" style="margin-top:8px">Salvamento: ${STG_OK?'funcionando':'bloqueado neste navegador'} · ${(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'app instalado':'aberto no navegador'}</small>
     <small class="mut" style="margin-top:4px">Versão do app: <b>${APP_VER}</b></small>
+    <button class="btn sm sec2" id="upd" style="margin-top:8px">🔄 Buscar atualização do app</button>
   </div>
   <button class="btn bad" id="reset" style="margin-top:8px">Apagar todo o progresso</button>`,'perfil');
   $('#mt').onclick=()=>{
@@ -1724,6 +1725,7 @@ function perfil(){
   $('#sp5').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.sugg=v;save();perfil()};
   $('#sp4').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.padAdj=v==='auto'?'auto':+v;save();applyPad();perfil()};
   $('#sp3').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.theme=v;save();applyTheme();perfil()};
+  $('#upd').onclick=forceUpdate;
   const saveApi=()=>{S.api={url:$('#au').value.trim(),token:$('#at').value};save()};
   $('#sv').onclick=()=>{saveApi();toast('Salvo')};
   $('#ts').onclick=async()=>{
@@ -2017,7 +2019,23 @@ function rcEnd(){
    ============================================================ */
 addEventListener('DOMContentLoaded',boot);
 addEventListener('hashchange',()=>{if(/^#r=/.test(location.hash))location.reload()});
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+  let swReload=false,hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReload||!hadCtl){hadCtl=true;return}swReload=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    const chk=()=>{try{r.update()}catch(e){}};
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+    setInterval(chk,10*60*1000);
+  }).catch(()=>{}));
+}
+async function forceUpdate(){
+  toast('Buscando atualização…');
+  try{
+    if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+  }catch(e){}
+  location.href=location.pathname+'?v='+Date.now();
+}
 </script>
 <script src="curso.js"></script>
 </body>
