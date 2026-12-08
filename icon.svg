@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#14110f"/>
-  <path d="M96 132h250a40 40 0 0 1 40 40v110a40 40 0 0 1-40 40H230l-70 60v-60H96a40 40 0 0 1-40-40V172a40 40 0 0 1 40-40z" fill="#ff5a36" transform="translate(30 10)"/>
-  <text x="256" y="300" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="150" fill="#fff" text-anchor="middle">EN!</text>
+  <rect width="512" height="512" rx="112" fill="#0b0f14"/>
+  <g fill="none" stroke="#22d3ee" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M148 150h216a40 40 0 0 1 40 40v108a40 40 0 0 1-40 40H250l-72 56v-56h-30a40 40 0 0 1-40-40V190a40 40 0 0 1 40-40z"/>
+  </g>
+  <circle cx="256" cy="244" r="18" fill="#22d3ee"/>
 </svg>

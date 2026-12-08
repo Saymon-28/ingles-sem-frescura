@@ -211,7 +211,7 @@ hoje=function(){_hoje3();
   if(!S.onboarded)return;
   const g=$('#gcurso');if(!g)return;
   const st=weekStats(),goal=weekGoal(),sun=new Date().getDay()===0;
-  g.insertAdjacentHTML('afterend',`<button class="card2 msn" id="gwk" style="margin-top:10px;${sun?'border-color:var(--acc2)':''}"><div class="msnh"><span class="lab" style="margin:0">${sun?'📊 Resumo da semana está pronto':'📊 Semana'}</span><span class="chip">${st.full}/${goal} dias</span></div><div class="bar"><i style="width:${Math.min(100,st.full/goal*100)}%"></i></div></button>`);
+  g.insertAdjacentHTML('afterend',`<button class="card2 msn" id="gwk" style="margin-top:10px;${sun?'border-color:var(--acc2)':''}"><div class="msnh"><span class="lab" style="margin:0">${sun?'Resumo da semana está pronto':'Semana'}</span><span class="chip">${st.full}/${goal} dias</span></div><div class="bar"><i style="width:${Math.min(100,st.full/goal*100)}%"></i></div></button>`);
   $('#gwk').onclick=resumoSemana;
 };
 
