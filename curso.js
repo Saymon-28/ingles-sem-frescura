@@ -105,15 +105,15 @@ blocks:[
 {k:'diag',title:'Diagnóstico complementar',min:20,teach:`<h2>Diagnóstico complementar</h2><p>Antes de ensinar, preciso ver onde você está de verdade. São perguntas de todas as habilidades, do A1 ao B1.</p><ul><li>Pode tocar em <b>Não sei</b> sempre que quiser. É útil para mim e não atrapalha.</li><li>Não consulte nada. Responda do jeito que sabe.</li><li>No final eu mostro o seu nível estimado em cada habilidade.</li></ul><p class="mut small">A fala usa o microfone (ou a digitação, se preferir).</p>`,ex:[
  DG(CE.fill('She ___ (work) in Belo Horizonte.','works','ps-3s'),'A1'),
  DG(CE.fill('___ you speak English?','Do','ps-q'),'A1'),
- DG(CE.fill('Yesterday I ___ (go) to the client.','went'),'A2'),
- DG(CE.fill('We ___ (be) in São Paulo last week.','were'),'A2'),
+ DG(CE.fill('Yesterday I ___ (go) to the client.','went',undefined,'“Yesterday” indica passado. O verbo go é irregular: o passado é went, não “goed”.'),'A2'),
+ DG(CE.fill('We ___ (be) in São Paulo last week.','were',undefined,'“Last week” indica passado. O passado de be é was (I, he, she, it) e were (we, you, they).'),'A2'),
  DG(CE.fill('___ she like coffee?','Does','ps-q'),'A1'),
  DG(CE.fill('I ___ work on Sundays. (negativa)',['do not',"don't"],'ps-neg'),'A1'),
- DG(CE.fill('I am going ___ travel next month.','to'),'A2'),
- DG(CE.fill('I have worked here ___ 2019. (for / since)','since'),'B1'),
- DG(CE.fill('If I ___ (have) more time, I would study more.','had'),'B1'),
- DG(CE.fill('___ the rain, we went to the mine. (Despite / Although)','Despite'),'B1'),
- DG(CE.fill('When I arrived, the meeting ___ already started. (had / has)','had'),'B1'),
+ DG(CE.fill('I am going ___ travel next month.','to',undefined,'Para falar de planos, usamos be going to + verbo: I am going to travel = eu vou viajar.'),'A2'),
+ DG(CE.fill('I have worked here ___ 2019. (for / since)','since',undefined,'Since + ponto de partida no tempo (2019, Monday). For + duração (for three years).'),'B1'),
+ DG(CE.fill('If I ___ (have) more time, I would study more.','had',undefined,'Na segunda condicional (situação imaginária), a parte do if usa o passado: If I had… + would + verbo.'),'B1'),
+ DG(CE.fill('___ the rain, we went to the mine. (Despite / Although)','Despite',undefined,'Despite vem antes de um substantivo (the rain). Although vem antes de uma frase com sujeito e verbo.'),'B1'),
+ DG(CE.fill('When I arrived, the meeting ___ already started. (had / has)','had',undefined,'Past Perfect (had + particípio) mostra uma ação que já tinha acontecido antes de outra no passado: a reunião começou antes de eu chegar.'),'B1'),
  DG(CE.voc('delay','atraso'),'A1'),DG(CE.voc('schedule',['agenda','horario']),'A2'),DG(CE.voc('luggage','bagagem'),'A1'),DG(CE.voc('gate',['portao','portao de embarque']),'A1'),
  DG(CE.voc('deal',['negocio','acordo']),'A2'),DG(CE.voc('fleet','frota'),'A2'),DG(CE.voc('reservation','reserva'),'A1'),DG(CE.voc('customer','cliente'),'A1'),
  Object.assign(DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','Where does Tom work? (responda em português ou inglês)',/mining|mineraç|mineracao|mina\b|company|empresa/i,'He works for a mining company.'),'A2'),{}),
@@ -563,6 +563,37 @@ function recordEx(ex,g){
 }
 
 /* ---------- cartão de correção em 6 passos ---------- */
+function qAsk(ex,g){
+  const A=g&&g.ans?String(g.ans):'';
+  const opt=(ex.q&&ex.q.match(/\(([^()]*\/[^()]*)\)\s*$/)||[])[1];
+  switch(ex.t){
+    case 'fill':return ex.q.includes('___')
+      ?'Complete a lacuna (___) com a palavra que falta para a frase ficar correta'+(opt?', escolhendo entre: '+opt:'')+'.'
+      :'Escreva a palavra ou a frase pedida.';
+    case 'mc':case 'lq':return 'Escolha a única alternativa que deixa a frase correta ou responde ao que foi perguntado.';
+    case 'order':return 'Monte a frase em inglês, tocando nas palavras na ordem certa.';
+    case 'tr':return 'Traduza para o inglês a frase em português: “'+ex.q+'”.';
+    case 'voc':return 'Diga em português o que significa a palavra “'+ex.q+'”.';
+    case 'vocr':return 'Diga em inglês como se fala “'+ex.q+'”.';
+    case 'listen':return 'Ouça a frase e escreva exatamente o que você ouviu, sem ver o texto.';
+    case 'match':return 'Combine cada palavra em inglês com o significado em português.';
+    case 'speak':return 'Repita a frase em voz alta, no ritmo natural.';
+    case 'kw':return 'Releia o texto e responda à pergunta com a informação que está nele.';
+    case 'write':return 'Escreva em inglês o que foi pedido, usando as estruturas estudadas.';
+  }
+  return '';
+}
+function whyAuto(ex,g,R){
+  if(ex.why)return ex.why;
+  if(R&&R.why)return R.why;
+  const A=g&&g.ans?String(g.ans):'';
+  if(['fill','mc','lq'].includes(ex.t)&&A)return 'A forma correta é “'+A+'”. A sua resposta não encaixa na frase: reveja a forma da palavra e o sentido da frase inteira.';
+  if(ex.t==='order'&&A)return 'A ordem das palavras muda o sentido. Em inglês a frase segue sujeito + verbo + complemento: “'+A+'”.';
+  if(ex.t==='tr'&&A)return 'Uma tradução natural é “'+A+'”. Compare palavra por palavra com a sua.';
+  if((ex.t==='voc'||ex.t==='vocr')&&A)return 'A palavra certa é “'+A+'”. Anote e repita em voz alta para fixar.';
+  if(ex.t==='listen'&&A)return 'A frase era “'+A+'”. Ouça de novo, devagar, e compare com o que escreveu.';
+  return 'Compare com a forma correta abaixo.';
+}
 function corrCard(ex,inp,g){
   const R=RCD[ex.r];
   const typed=!['mc','lq','match','speak'].includes(ex.t);
@@ -573,7 +604,7 @@ function corrCard(ex,inp,g){
   else if(ex.t==='speak')you=g.res?wordsHtml(g.res):esc((inp&&inp[0])||'(sem áudio)');
   else if(!inp||!String(inp).trim())you='<span class="mut">(em branco)</span>';
   else you=(typed&&diff&&g.ans)?wordsHtml(compare(g.ans,inp)):esc(inp);
-  let why=ex.why||(R&&R.why)||'Compare com a forma correta abaixo.';
+  let why=whyAuto(ex,g,R);
   if(ex.t==='write'){
     const parts=(g.errs||[]).map(e=>e[2]).concat((g.miss||[]).map(n=>n.tip)).concat(g.short?['A resposta ficou curta para o que foi pedido.']:[]).concat(g.pt?['Escreva em inglês.']:[]);
     why=parts.length?parts.join(' '):'Está quase lá. Compare com o modelo.';
@@ -592,7 +623,7 @@ function corrCard(ex,inp,g){
    <div class="mut small" style="margin-top:6px">✨ Corrigido pela IA · nota ${g.score}%</div>`;
   }
   return `<div class="cstep"><b>1 · Você escreveu</b><div>${you}</div></div>
-   <div class="cstep"><b>2 · Por que está errado</b><div>${esc(why)}</div></div>
+   <div class="cstep"><b>2 · Por que está errado</b><div><b>O que a questão pede:</b> ${esc(qAsk(ex,g))}<br><b>Por que errou:</b> ${esc(why)}</div></div>
    ${ex.t==='match'?'':`<div class="cstep"><b>3 · Forma correta</b><div>${correct}</div></div>`}${fixed}
    ${R?`<div class="cstep"><b>4 · Regra</b><div><b>${esc(R.n)}.</b> ${esc(R.rule)}</div></div>
    <div class="cstep"><b>5 · Mais três exemplos</b><ul>${R.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
@@ -733,13 +764,20 @@ function showFb(ex,inp,g,next){
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
    ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
-   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
+   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}${(!ok&&S.api&&S.api.url&&['fill','mc','lq','tr','order','voc','vocr','listen'].includes(ex.t))?`<button class="btn sec2" id="aiq">🤖 Explicar a questão</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
   if(!ok&&g.ans&&ex.t!=='voc'&&!['speak','write','kw','lq','match'].includes(ex.t))speak(String(g.ans),0,1);
   const go=()=>{sheet.remove();document.removeEventListener('keydown',onk);next()};
   const onk=e=>{if(!sheet.isConnected){document.removeEventListener('keydown',onk);return}if(e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();go()}};
   $('#cont').onclick=go;
   const vf=$('#vf');if(vf)vf.onclick=()=>vfRun(ex,g);
+  const aiq=$('#aiq');if(aiq)aiq.onclick=async()=>{
+    aiq.disabled=true;aiq.textContent='🤖 Explicando…';
+    const d=await aiExplain([{kind:'test',q:String(ex.q||ex.say||'').slice(0,200),user:Array.isArray(inp)?inp.join(' '):String(inp||'(em branco)'),correct:String(g.ans||'').slice(0,200)}]);
+    if(!d||!d.items[0]){aiq.disabled=false;aiq.textContent='🤖 Explicar a questão';return toast('IA indisponível agora. Use a explicação acima.')}
+    const box=document.createElement('div');box.className='cstep';box.innerHTML='<b>🤖 Explicação da IA</b><div>'+esc(d.items[0])+'</div>';
+    const cs=sheet.querySelectorAll('.cstep');(cs.length?cs[cs.length-1]:sheet.firstElementChild).after(box);aiq.remove();
+  };
   const aip=$('#aip');if(aip)aip.onclick=async()=>{
     aip.disabled=true;aip.textContent='🤖 Analisando…';
     const d=await aiExplain([{kind:'speak',q:String(g.ans||ex.a[0]),user:Array.isArray(inp)?inp.join(' '):String(inp||''),correct:String(g.ans||ex.a[0])}]);

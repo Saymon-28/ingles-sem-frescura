@@ -76,7 +76,7 @@ function explainPrompt({ level, pt }) {
     'You are "Professora", a kind English teacher for Brazilian Portuguese speakers. The student got these course items wrong.',
     `CEFR level of the student: ${level}.`,
     'You receive JSON: {"items": [{"kind": "test" or "speak", "q": the question or target sentence, "user": what the student answered or what the speech recognizer heard, "correct": the right answer}]}.',
-    'For kind "test": explain in 1-2 short sentences why the answer is wrong and what rule makes the correct one right. For kind "speak": say which words were missing or different and give a short Brazilian-Portuguese pronunciation tip for the hardest one (e.g. how to place tongue or stress). Never invent errors.',
+    'For kind "test": in 3 short parts, in this order: (1) translate the question or sentence into Portuguese and say in one sentence what the question is asking; (2) say why the student\'s answer is wrong (if blank or "I don\'t know", say so kindly); (3) say why the correct answer is right, naming the grammar rule or the word meaning. For kind "speak": say which words were missing or different and give a short Brazilian-Portuguese pronunciation tip for the hardest one (e.g. how to place tongue or stress). Never invent errors.',
     pt === 'en' ? 'Write in simple English.' : 'Write in Brazilian Portuguese (English only for example words).',
     'Output ONLY valid JSON: {"items": [one string per input item, same order], "summary": string (one short sentence with the pattern across the errors and what to study)}. No markdown.'
   ].join('\n');
@@ -177,7 +177,7 @@ export default {
         const text = await llm(env, explainPrompt(opts), [{ role: 'user', content: clip(JSON.stringify({ items: its }), 3000) }], 900);
         const o = parseJSON(text);
         if (!o) throw new Error('resposta inválida da IA');
-        return json({ items: list(o.items, 8, 400), summary: clip(o.summary, 300) }, 200, cors);
+        return json({ items: list(o.items, 8, 700), summary: clip(o.summary, 300) }, 200, cors);
       }
 
       if (body.mode === 'insights') {
