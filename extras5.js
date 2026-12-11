@@ -118,7 +118,7 @@ perfil=function(){_perfil5();
 /* ----- atualização automática: se o servidor tem versão mais nova, recarrega (fora das aulas) ----- */
 async function checkNewVersion(){
   try{
-    if(!navigator.onLine)return;
+    if(!navigator.onLine||location.protocol==='file:')return;
     const r=await fetch('./index.html?c='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/APP_VER='(v\d+)'/);
     if(!m||m[1]===APP_VER)return;
