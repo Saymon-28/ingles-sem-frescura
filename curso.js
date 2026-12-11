@@ -769,6 +769,7 @@ function showFb(ex,inp,g,next){
    ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
    <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}${(!ok&&S.api&&S.api.url&&['fill','mc','lq','tr','order','voc','vocr','listen'].includes(ex.t))?`<button class="btn sec2" id="aiq">🤖 Explicar a questão</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
+  {const ck0=$('#ck'),dk0=$('#dk');if(ck0)ck0.disabled=true;if(dk0)dk0.style.pointerEvents='none'}   // trava os botões da questão enquanto o feedback está aberto
   if(!ok&&g.ans&&ex.t!=='voc'&&!['speak','write','kw','lq','match'].includes(ex.t))speak(String(g.ans),0,1);
   const go=()=>{sheet.remove();document.removeEventListener('keydown',onk);next()};
   const onk=e=>{if(!sheet.isConnected){document.removeEventListener('keydown',onk);return}if(e.key==='Enter'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();go()}};

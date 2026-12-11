@@ -114,3 +114,19 @@ perfil=function(){_perfil5();
   if(t)t.insertAdjacentHTML('beforebegin',html);else{const f=document.querySelector('.set');if(f)f.insertAdjacentHTML('beforebegin',html)}
   const b=$('#plb');if(b)b.onclick=planModal;
 };
+
+/* ----- atualização automática: se o servidor tem versão mais nova, recarrega (fora das aulas) ----- */
+async function checkNewVersion(){
+  try{
+    if(!navigator.onLine)return;
+    const r=await fetch('./index.html?c='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/APP_VER='(v\d+)'/);
+    if(!m||m[1]===APP_VER)return;
+    if(['lesson','rc','chat','dlg','pron'].includes(view)){return}                 // não interrompe uma questão
+    if(sessionStorage.getItem('isf_upd')===m[1])return;                          // uma tentativa por versão
+    sessionStorage.setItem('isf_upd',m[1]);toast('Nova versão '+m[1]+'. Atualizando…');setTimeout(forceUpdate,900);
+  }catch(e){}
+}
+setTimeout(checkNewVersion,2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkNewVersion,800)});
+setInterval(checkNewVersion,5*60000);
