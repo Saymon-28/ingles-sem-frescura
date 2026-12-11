@@ -62,12 +62,15 @@ function chatPrompt({ mood, adult, level, pt, name, topic, scenario }) {
 
 function gradePrompt({ level, pt }) {
   return [
-    'You are "Professora", a strict but kind English teacher for Brazilian Portuguese speakers, grading ONE written answer from a course exercise.',
-    `CEFR level of the student: ${level}. Judge grammar, spelling, word choice and whether the answer does what the task asks. Ignore capitalization and missing final punctuation. Do not penalize correct alternatives that differ from the model answer.`,
-    'You receive JSON: {"task": the exercise instruction, "model": an example good answer, "answer": what the student wrote}.',
-    'Be precise: only flag real errors, and never invent errors. If the answer is correct, score 90-100.',
-    pt === 'en' ? 'Write explanations in simple English.' : 'Write all explanations in Brazilian Portuguese (English only for example sentences).',
-    'Output ONLY valid JSON: {"score": number 0-100, "why": string (1-3 short sentences: what is wrong and why; empty string if correct), "corrected": string (the student answer fixed with minimal changes; same text if already correct), "rule": string (the grammar rule in one short sentence, empty if correct), "examples": [3 short English example sentences using the rule, empty list if correct], "tip": string (one short sentence of praise or advice), "check": {"q": string (a new fill-in-the-blank English sentence with ___ testing the same point; empty if correct), "a": [accepted answers for the blank]}}. No markdown.'
+    'You are "Professor", a demanding and precise English teacher for Brazilian Portuguese speakers, grading ONE written answer from a course exercise. You are critical: you point out EVERY real mistake, you never let a mistake pass just because the meaning is understandable.',
+    `CEFR level of the student: ${level}.`,
+    'You receive JSON: {"task": the exercise instruction (in Portuguese), "model": an example good answer, "answer": what the student wrote}.',
+    'Check, word by word: (1) spelling and typos, including real words typed by mistake (e.g. "rouse" for "house", "low" for "law" in "father-in-law"); (2) Portuguese words or names left untranslated (e.g. "Suíça" -> "Switzerland"); (3) word choice and false friends (e.g. "my favorite travel" -> "my favorite trip", "pretend" -> "plan", "know a city" -> "visit a city"); (4) grammar: verb tense, subject missing, articles ("to the beach"), possessives ("my father-in-law\'s house"), prepositions, plurals, word order; (5) whether the answer does what the task asks (number of sentences, tense asked, topic). If the task asks about the future or a wish and the student wrote about the past, that is an error.',
+    'Capitalization of the first word, "i" in lowercase and missing final punctuation are minor: list them, but they cost little.',
+    'Never invent errors and do not penalize correct alternatives that differ from the model answer.',
+    'Scoring: start at 100; minus 10-15 per spelling/word error, minus 15-20 per grammar error, minus 3 per minor error; if the answer does not do what the task asks, the score is at most 50. A perfect answer gets 95-100.',
+    pt === 'en' ? 'Write explanations in simple English.' : 'Write all explanations in Brazilian Portuguese (English only for the words and example sentences).',
+    'Output ONLY valid JSON: {"score": number 0-100, "errors": [{"wrong": the exact wrong words as the student wrote them, "right": the correction, "type": one of "ortografia","vocabulário","gramática","português","tarefa","pontuação", "why": one short sentence explaining the mistake}] (empty list if perfect, list every error in the order they appear), "why": string (1-2 short sentences summarizing the main problems; empty if correct), "corrected": string (the full student answer rewritten correctly, keeping the student\'s ideas, with complete sentences and final punctuation), "rule": string (the most important grammar rule in one short sentence, empty if correct), "examples": [3 short English example sentences using that rule, empty list if correct], "tip": string (one short sentence of advice), "check": {"q": string (a new fill-in-the-blank English sentence with ___ testing the main mistake; empty if correct), "a": [accepted answers for the blank]}}. No markdown.'
   ].join('\n');
 }
 
@@ -155,7 +158,7 @@ export default {
     try {
       if (body.mode === 'grade') {
         const payload = clip(JSON.stringify({ task: clip(body.task, 300), model: clip(body.model, 300), answer: clip(body.answer, 600) }), 1400);
-        const text = await llm(env, gradePrompt(opts), [{ role: 'user', content: payload }], 700);
+        const text = await llm(env, gradePrompt(opts), [{ role: 'user', content: payload }], 1400);
         const o = parseJSON(text);
         if (!o) throw new Error('resposta inválida da IA');
         const sc = Number(o.score);
@@ -163,7 +166,8 @@ export default {
         return json({
           score: Number.isFinite(sc) ? Math.max(0, Math.min(100, Math.round(sc))) : null,
           why: clip(o.why, 500),
-          corrected: clip(o.corrected, 400),
+          errors: (Array.isArray(o.errors) ? o.errors : []).slice(0, 15).filter(e => e && typeof e === 'object').map(e => ({ wrong: clip(e.wrong, 80), right: clip(e.right, 120), type: clip(e.type, 20), why: clip(e.why, 300) })),
+          corrected: clip(o.corrected, 600),
           rule: clip(o.rule, 300),
           examples: list(o.examples, 3, 200),
           tip: clip(o.tip, 250),

@@ -526,6 +526,10 @@ function skillPct(sk,src){const o=(src||CS().skills)[sk];if(!o)return null;let n
 
 /* ---------- correção automática ---------- */
 function checkWrite(ex,t){
+  if(typeof professor==='function'){
+    const pf=professor(ex,t);
+    return {pts:pfPts(pf),score:pf.score,ans:ex.m,errs:[],miss:[],short:false,pt:false,fixed:pf.corrected,pf};
+  }
   const words=t.trim().split(/\s+/).filter(Boolean);
   const errs=RULES.filter(r=>r[0] instanceof RegExp?r[0].test(t):r[0](t)).slice(0,3);
   const miss=(ex.need||[]).filter(n=>!n.rx.test(t));
@@ -539,16 +543,23 @@ function gradeEx(ex,inp){
    case 'mc':case 'lq':return {pts:inp===ex.a?1:0,ans:ex.a};
    case 'fill':{const full=ex.q.includes('___')?ex.a.map(w=>ex.q.replace('___',w)):[];const ok=ex.a.concat(full).some(a=>exactEq(a,inp));return {pts:ok?1:0,ans:full[0]||ex.a[0]}}
    case 'order':return {pts:A.some(a=>exactEq(a,inp))?1:0,ans:A[0]};
-   case 'tr':{const r=evalAns([inp],A);return {pts:r.score>=.9?1:r.score>=.65?.5:0,ans:A[0],res:r}}
+   case 'tr':{const r=evalAns([inp],A);const g={pts:r.score>=.9?1:r.score>=.65?.5:0,ans:A[0],res:r};return spellCut(g,inp)}
    case 'voc':return {pts:A.some(a=>ptEq(a,inp))?1:0,ans:A[0]};
    case 'vocr':return {pts:A.some(a=>exactEq(a,inp)||ptEq(a,inp))?1:0,ans:A[0]};
-   case 'listen':{const r=evalAns([inp],A);return {pts:r.score>=.9?1:r.score>=.7?.5:0,ans:A[0],res:r}}
+   case 'listen':{const r=evalAns([inp],A);const g={pts:r.score>=.9?1:r.score>=.7?.5:0,ans:A[0],res:r};return spellCut(g,inp)}
    case 'speak':{const r=evalAns(inp,A);return {pts:r.score>=.85?1:r.score>=.55?.5:0,ans:A[0],res:r}}
    case 'kw':return {pts:ex.rx.test(inp)?1:0,ans:ex.m};
    case 'write':return checkWrite(ex,inp);
    case 'match':return {pts:inp===0?1:inp<=2?.5:0,ans:''};
   }
   return {pts:0,ans:''};
+}
+/* erro de digitação não passa: a resposta vira “quase” e o app mostra a palavra certa */
+function spellCut(g,inp){
+  if(typeof pfSpell!=='function'||!String(inp||'').trim())return g;
+  const pf=pfSpell(inp);
+  if(pf.errors){g.pf=pf;if(g.pts>=1)g.pts=.5}
+  return g;
 }
 function recordEx(ex,g){
   const c=CS(),lv=ex.lv||'A1';
@@ -606,6 +617,7 @@ function corrCard(ex,inp,g){
   else if(ex.t==='speak')you=g.res?wordsHtml(g.res):esc((inp&&inp[0])||'(sem áudio)');
   else if(!inp||!String(inp).trim())you='<span class="mut">(em branco)</span>';
   else you=(typed&&diff&&g.ans)?wordsHtml(compare(g.ans,inp)):esc(inp);
+  if(ex.t==='write'&&g.pf)return pfCard(ex,inp,g);
   let why=whyAuto(ex,g,R);
   if(ex.t==='write'){
     const parts=(g.errs||[]).map(e=>e[2]).concat((g.miss||[]).map(n=>n.tip)).concat(g.short?['A resposta ficou curta para o que foi pedido.']:[]).concat(g.pt?['Escreva em inglês.']:[]);
@@ -626,7 +638,7 @@ function corrCard(ex,inp,g){
   }
   return `<div class="cstep"><b>1 · Você escreveu</b><div>${you}</div></div>
    <div class="cstep"><b>2 · Por que está errado</b><div><b>O que a questão pede:</b> ${esc(qAsk(ex,g))}<br><b>Por que errou:</b> ${esc(why)}</div></div>
-   ${ex.t==='match'?'':`<div class="cstep"><b>3 · Forma correta</b><div>${correct}</div></div>`}${fixed}
+   ${ex.t==='match'?'':`<div class="cstep"><b>3 · Forma correta</b><div>${correct}</div></div>`}${fixed}${g.pf&&typeof pfSpellBlock==='function'?pfSpellBlock(g):''}
    ${R?`<div class="cstep"><b>4 · Regra</b><div><b>${esc(R.n)}.</b> ${esc(R.rule)}</div></div>
    <div class="cstep"><b>5 · Mais três exemplos</b><ul>${R.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
 }
@@ -746,7 +758,8 @@ function exSubmitLesson(ex,inp){
     aiGradeWrite(ex,inp).then(d=>{
       ov.remove();
       const g=gradeEx(ex,inp);
-      if(d){const sc=d.score;g.ai=d;g.score=sc;g.pts=sc>=80?1:sc>=55?.5:0;g.fixed=d.corrected||'';g.ans=g.ans||d.corrected;}
+      if(d&&g.pf){g.ai=d;pfMergeAI(g.pf,d);g.score=g.pf.score;g.pts=pfPts(g.pf);g.fixed=g.pf.corrected;g.ans=g.ans||g.pf.corrected;}
+      else if(d){const sc=d.score;g.ai=d;g.score=sc;g.pts=sc>=80?1:sc>=55?.5:0;g.fixed=d.corrected||'';g.ans=g.ans||d.corrected;}
       else toast('IA indisponível agora: usei a correção do app.');
       if(ex.srs)srsAnswer(ex.srs,g.pts>=1);
       recordEx(ex,g);
@@ -766,7 +779,7 @@ function showFb(ex,inp,g,next){
   const sheet=document.createElement('div');
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
-   ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
+   ${ex.t==='write'&&g.pf?pfCard(ex,inp,g):ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
    <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}${(!ok&&S.api&&S.api.url&&['fill','mc','lq','tr','order','voc','vocr','listen'].includes(ex.t))?`<button class="btn sec2" id="aiq">🤖 Explicar a questão</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
   {const ck0=$('#ck'),dk0=$('#dk');if(ck0)ck0.disabled=true;if(dk0)dk0.style.pointerEvents='none'}   // trava os botões da questão enquanto o feedback está aberto
