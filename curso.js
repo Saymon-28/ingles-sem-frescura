@@ -789,10 +789,28 @@ function showFb(ex,inp,g,next){
 
 /* ---------- telas de exercício ---------- */
 let CUR_EX=null;
+function qTask(ex){
+  const opt=(ex.q&&ex.q.match(/\(([^()]*\/[^()]*)\)\s*$/)||[])[1];
+  switch(ex.t){
+    case 'fill':return ex.q.includes('___')?'Escreva a palavra que falta na lacuna'+(opt?' (escolha entre: '+opt+')':'')+'.':'Escreva a resposta pedida.';
+    case 'mc':return 'Toque na alternativa correta.';
+    case 'lq':return 'Ouça e toque na alternativa correta.';
+    case 'order':return 'Toque nas palavras para montar a frase em inglês, na ordem certa.';
+    case 'tr':return 'Traduza esta frase do português para o inglês.';
+    case 'voc':return 'Escreva o significado desta palavra em português.';
+    case 'vocr':return 'Escreva esta palavra em inglês.';
+    case 'listen':return 'Ouça a frase e escreva exatamente o que você ouviu.';
+    case 'speak':return 'Ouça o modelo e repita a frase em voz alta, em inglês.';
+    case 'kw':return 'Leia o texto e responda à pergunta.';
+    case 'match':return 'Ligue cada palavra em inglês ao seu significado em português.';
+    case 'write':return 'Escreva em inglês, com frases completas.';
+  }
+  return '';
+}
 function exView(ex,o){
   view='lesson';CUR_EX=ex;
   const KIND={mc:'Escolha a correta',fill:'Complete',order:'Monte a frase',tr:'Traduza para o inglês',voc:'O que significa em português?',vocr:'Como se diz em inglês?',match:'Combine as palavras',listen:'Ouça e escreva o que você ouviu',lq:'Ouça e responda',speak:'Repita em voz alta',kw:'Leia e responda',write:'Escreva'};
-  const prompt=`<div class="prompt">${esc(o.label)} · ${KIND[ex.t]}</div>`;
+  const prompt=`<div class="prompt">${esc(o.label)} · ${KIND[ex.t]}</div><p class="instr">${esc(qTask(ex))}</p>`;
   const dk=ex.t==='match'?'':`<button class="lnk" id="dk" style="display:block;margin:6px auto 0">Não sei</button>`;
   let body='',bind=()=>{};
   const submit=inp=>o.onsubmit(inp);

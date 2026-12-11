@@ -115,6 +115,7 @@ h1{font-size:26px}h2{font-size:21px;font-weight:800}
 .sec:before{content:"";width:7px;height:7px;background:var(--acc);box-shadow:0 0 8px var(--acc);transform:rotate(45deg);flex:none}
 .sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
 .sec span{float:none!important;margin-left:auto;color:var(--mut)}
+.instr{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--acc);background:rgba(34,211,238,.07);border-radius:0 8px 8px 0;font-size:14px;color:var(--txt)}
 .prompt,.lab{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
 .mut{color:var(--mut)}.small{font-size:13px}
 .list{display:grid;gap:10px}
@@ -903,7 +904,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v33';
+const APP_VER='v34';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
