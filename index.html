@@ -319,7 +319,7 @@ details.cd summary{cursor:pointer;font-weight:700}
 
 /* ---------- janelas, avisos e conquistas ---------- */
 .modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(2,4,12,.74);backdrop-filter:blur(8px)}
-.modal>div{max-width:420px;width:100%;padding:20px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 0 60px var(--glow)}
+.modal>div{max-width:420px;width:100%;padding:20px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 0 60px var(--glow);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .modal p{color:var(--mut)}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:40;max-width:90%;text-align:center;padding:10px 16px;border-radius:6px 16px 6px 16px;background:var(--grad);color:#021018;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 8px 30px var(--glow)}
 #toast.on{opacity:1}
@@ -904,7 +904,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v34';
+const APP_VER='v35';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -2072,5 +2072,6 @@ async function forceUpdate(){
 <script src="extras2.js"></script>
 <script src="extras3.js"></script>
 <script src="extras4.js"></script>
+<script src="extras5.js"></script>
 </body>
 </html>

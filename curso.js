@@ -11,7 +11,7 @@ const SKN={gram:'Gramática',vocab:'Vocabulário',read:'Leitura',writing:'Escrit
 const SKI={gram:'🧩',vocab:'📖',read:'📰',writing:'✍️',listen:'👂',speak:'🗣️',pron:'🎙️'};
 KNAME.course='Curso';KTIP.course='Revise no Painel do curso as regras em que você mais erra.';
 
-const PLAN_T=['Verbo to be + diagnóstico','Present Simple: afirmativa e 3ª pessoa','Present Simple: negativa e rotina','Do / Does: perguntas e respostas curtas','Artigos, this/that e vocabulário de trabalho','Wh-questions (what, where, when, who, how)','Revisão dos dias 1 a 6',
+const PLAN_T=['Nivelamento + verbo to be','Present Simple: afirmativa e 3ª pessoa','Present Simple: negativa e rotina','Do / Does: perguntas e respostas curtas','Artigos, this/that e vocabulário de trabalho','Wh-questions (what, where, when, who, how)','Revisão dos dias 1 a 6',
 'Preposições at/in/on e there is/are','Can/can’t e pedidos educados','Aeroporto: check-in e informações','Reunião: apresentação pessoal e da empresa','Present Continuous','Hotel: check-in e problemas','Revisão dos dias 8 a 13',
 'Past Simple de to be (was/were)','Past Simple: verbos regulares','Past Simple: verbos irregulares','Past Simple: negativas','Past Simple: perguntas','Expressões de tempo no passado','Revisão dos dias 15 a 20',
 'Restaurante: pedir e reclamar','E-mail profissional curto','Contar uma viagem ou experiência','Future com will','Future com going to','Agendar uma reunião','Revisão dos dias 22 a 27',
@@ -102,7 +102,7 @@ const LESSONS={};
 LESSONS[1]={n:1,lv:'A1',rules:['tobe-am','tobe-is','tobe-are','tobe-neg','tobe-q','tobe-short','tobe-agree','tobe-age','tobe-subject'],
 vocab:[['manager','gerente','MÉ-ni-djer','My manager is in the office.'],['client','cliente','CLAI-ent','The client is happy.'],['meeting','reunião','MI-ting','The meeting is at ten.'],['schedule','agenda; horário','SKÉ-djul','The schedule is full.'],['price','preço','praiss','The price is high.'],['contract','contrato','KÓN-trakt','The contract is ready.'],['fleet','frota','flit','The fleet is new.'],['mine','mina','main','The mine is far.'],['truck','caminhão','trâk','The truck is empty.'],['flight','voo','flait','The flight is late.'],['passport','passaporte','PÉS-port','My passport is here.'],['gate','portão de embarque','gueit','The gate is open.'],['luggage','bagagem','LÂ-guidj','My luggage is heavy.'],['hotel','hotel','rrou-TÉL','The hotel is near.'],['reservation','reserva','rè-zer-VEI-chun','The reservation is for two.'],['delay','atraso','di-LEI','The delay is long.']],
 blocks:[
-{k:'diag',title:'Diagnóstico complementar',min:20,teach:`<h2>Diagnóstico complementar</h2><p>Antes de ensinar, preciso ver onde você está de verdade. São perguntas de todas as habilidades, do A1 ao B1.</p><ul><li>Pode tocar em <b>Não sei</b> sempre que quiser. É útil para mim e não atrapalha.</li><li>Não consulte nada. Responda do jeito que sabe.</li><li>No final eu mostro o seu nível estimado em cada habilidade.</li></ul><p class="mut small">A fala usa o microfone (ou a digitação, se preferir).</p>`,ex:[
+{k:'diag',title:'Nivelamento',min:45,teach:`<h2>Nivelamento</h2><p>Hoje é o dia do <b>nivelamento</b>: antes de ensinar, preciso ver onde você está de verdade. São perguntas de todas as habilidades, do A1 ao B1, e de todos os temas do curso. Depois, no <b>Perfil</b>, o botão <b>Montar aulas futuras</b> ajusta o curso ao seu resultado.</p><ul><li>Pode tocar em <b>Não sei</b> sempre que quiser. É útil para mim e não atrapalha.</li><li>Não consulte nada. Responda do jeito que sabe.</li><li>No final eu mostro o seu nível estimado em cada habilidade.</li></ul><p class="mut small">A fala usa o microfone (ou a digitação, se preferir).</p>`,ex:[
  DG(CE.fill('She ___ (work) in Belo Horizonte.','works','ps-3s'),'A1'),
  DG(CE.fill('___ you speak English?','Do','ps-q'),'A1'),
  DG(CE.fill('Yesterday I ___ (go) to the client.','went',undefined,'“Yesterday” indica passado. O verbo go é irregular: o passado é went, não “goed”.'),'A2'),
@@ -124,7 +124,32 @@ blocks:[
  DG(CE.write('Escreva 3 frases sobre o que você fez ontem.',[need(/\b(went|worked|was|were|had|did|met|visited|talked|stayed|arrived|watched|studied|cooked|ate|saw|made|called|started|finished)\b/i,'Use verbos no passado (went, worked, had…)')],'Yesterday I worked all day. I had a meeting with a client. I went home at six.',6),'A2'),
  DG(CE.write('Escreva 2 frases sobre uma viagem que você quer fazer.',[need(/\b(want|would like|going|plan|hope|love)\b/i,'Use want, would like ou going to')],'I want to travel to Canada. I would like to visit Toronto.',5),'A2'),
  DG(CE.listen('The meeting is at ten.'),'A1'),DG(CE.listen('I went to the airport yesterday.'),'A2'),DG(CE.listen('If we had more time, we would visit the client.'),'B1'),
- DG(CE.speak('My name is Ana and I live in Brazil.','Meu nome é Ana e eu moro no Brasil.'),'A1'),DG(CE.speak('Yesterday I went to the market to buy some fruit.','Ontem eu fui ao mercado comprar frutas.'),'A2')
+ DG(CE.speak('My name is Ana and I live in Brazil.','Meu nome é Ana e eu moro no Brasil.'),'A1'),DG(CE.speak('Yesterday I went to the market to buy some fruit.','Ontem eu fui ao mercado comprar frutas.'),'A2'),
+ /* sondas de gramática por ciclo (usadas para montar as aulas futuras) */
+ Object.assign(DG(CE.mc('My brother ___ in a bank.',['work','works','working'],'works'),'A1'),{cyc:1}),
+ Object.assign(DG(CE.fill('He ___ not like coffee. (does / do)','does',undefined,'Com he, she e it, a negativa do Present Simple usa does not (doesn’t) + verbo.'),'A1'),{cyc:1}),
+ Object.assign(DG(CE.mc('___ is the meeting? At ten o’clock.',['Where','When','Who'],'When'),'A1'),{cyc:1}),
+ Object.assign(DG(CE.mc('The meeting is ___ Monday.',['in','on','at'],'on'),'A1'),{cyc:2}),
+ Object.assign(DG(CE.fill('I ___ working now. (am / is)','am',undefined,'Present Continuous = verbo to be + verbo com -ing. Com I, usamos am.'),'A1'),{cyc:2}),
+ Object.assign(DG(CE.mc('___ you help me, please?',['Can','Do','Are'],'Can'),'A1'),{cyc:2}),
+ Object.assign(DG(CE.fill('I ___ at the office yesterday. (was / were)','was',undefined,'O passado de to be é was (I, he, she, it) e were (we, you, they).'),'A2'),{cyc:3}),
+ Object.assign(DG(CE.fill('She ___ (visit) the client last week.','visited',undefined,'Verbos regulares ganham -ed no passado: visit → visited.'),'A2'),{cyc:3}),
+ Object.assign(DG(CE.mc('We ___ the report yesterday.',['didn’t send','not sent','don’t sent'],'didn’t send'),'A2'),{cyc:3}),
+ Object.assign(DG(CE.mc('I think it ___ rain tomorrow.',['will','is','does'],'will'),'A2'),{cyc:4}),
+ Object.assign(DG(CE.fill('We are ___ to visit Chile next month. (going / go)','going',undefined,'Planos: be going to + verbo.'),'A2'),{cyc:4}),
+ Object.assign(DG(CE.mc('Could we ___ the meeting to Friday?',['move','moving','moved'],'move'),'A2'),{cyc:4}),
+ Object.assign(DG(CE.mc('This plan is ___ than the old one.',['cheaper','cheapest','more cheap'],'cheaper'),'A2'),{cyc:5}),
+ Object.assign(DG(CE.mc('You ___ check the report before sending it.',['should','did','are'],'should'),'A2'),{cyc:5}),
+ Object.assign(DG(CE.fill('It is the ___ route. (best / better)','best',undefined,'Superlativo: the + adjetivo com -est ou most. Good → the best.'),'A2'),{cyc:5}),
+ Object.assign(DG(CE.fill('I have lived here ___ 2020. (for / since)','since',undefined,'Since + ponto de partida (2020). For + duração (for five years).'),'B1'),{cyc:6}),
+ Object.assign(DG(CE.mc('She ___ the report already.',['has finished','finished','is finish'],'has finished'),'B1'),{cyc:6}),
+ Object.assign(DG(CE.mc('I ___ when the call started.',['was driving','drive','have driven'],'was driving'),'B1'),{cyc:6}),
+ Object.assign(DG(CE.mc('If it rains, we ___ the meeting.',['will cancel','would cancel','cancelled'],'will cancel'),'B1'),{cyc:7}),
+ Object.assign(DG(CE.fill('If I ___ you, I would accept the offer. (were / am)','were',undefined,'Na segunda condicional usamos were para todos os sujeitos: If I were you…'),'B1'),{cyc:7}),
+ Object.assign(DG(CE.mc('___ the delay, the client was happy.',['Despite','Although','However'],'Despite'),'B1'),{cyc:7}),
+ Object.assign(DG(CE.mc('Sales ___ by 10% last quarter.',['increased','increase','increasing'],'increased'),'B1'),{cyc:8}),
+ Object.assign(DG(CE.mc('I would appreciate it if you ___ reply by Friday.',['could','can','will'],'could'),'B1'),{cyc:8}),
+ Object.assign(DG(CE.fill('Let’s ___ up. The next steps are clear. (wrap / wrapped)','wrap',undefined,'Fechar uma reunião: Let’s wrap up.'),'B1'),{cyc:8})
 ]},
 {k:'gram',title:'Gramática: verbo to be',min:15,teach:`<h2>Verbo <i>to be</i></h2>
 <p><b>Em português:</b> <i>to be</i> significa <b>ser</b> ou <b>estar</b>. Ele liga o sujeito a uma informação: profissão, lugar, estado. Em inglês toda frase precisa de um verbo, e o sujeito nunca some.</p>
@@ -151,31 +176,8 @@ ${tbl(['Sujeito','Afirmativa','Contração','Negativa','Pergunta'],[['I','I <b>a
  CE.fill('The ___ is at gate twelve. (voo)','flight'),CE.fill('Our ___ has forty trucks. (frota)','fleet'),CE.fill('The ___ is signed. (contrato)','contract'),CE.fill('My ___ is in the bag. (passaporte)','passport'),
  CE.vocr('bagagem','luggage'),CE.vocr('portão de embarque','gate'),CE.vocr('reserva','reservation'),CE.vocr('atraso','delay')
 ]},
-{k:'frases',title:'Formação de frases',min:10,teach:`<h2>Formação de frases</h2><p><b>Fórmula:</b> <code>Sujeito + am/is/are + informação</code></p><ul><li>Afirmativa: <i>The client is at the hotel.</i></li><li>Negativa: <i>The client is <b>not</b> at the hotel.</i></li><li>Pergunta: <i><b>Is</b> the client at the hotel?</i></li></ul><p>Monte as frases e depois traduza. Por fim, escreva as suas, sem consultar.</p>`,ex:[
- CE.order(['is','manager','my','late'],'My manager is late.','tobe-is'),
- CE.order(['are','the clients','the office','in'],'The clients are in the office.','tobe-are'),
- CE.order(['not','ready','the contract','is'],['The contract is not ready.',"The contract isn't ready."],'tobe-neg'),
- CE.order(['are','you','in','a meeting'],'Are you in a meeting?','tobe-q'),
- CE.tr('Eu sou gerente.',['I am a manager.',"I'm a manager."],'tobe-am'),
- CE.tr('Ela está no aeroporto.',['She is at the airport.',"She's at the airport."],'tobe-is'),
- CE.tr('O contrato não está pronto.',['The contract is not ready.',"The contract isn't ready."],'tobe-neg'),
- CE.tr('Vocês estão em uma reunião?',['Are you in a meeting?'],'tobe-q'),
- CE.write('Escreva 2 frases com to be sobre o seu trabalho, sem consultar.',[need(/\b(am|is|are|'m|'s|'re)\b/i,'Use am, is ou are')],'I am a sales engineer. My clients are in Brazil.',5,'tobe-am')
-]},
-{k:'listen',title:'Listening',min:10,teach:`<h2>Listening</h2><p>Você vai <b>ouvir</b> frases e escrever o que entendeu, sem ver o texto. Pode ouvir de novo e ouvir devagar (🐢). Depois, um diálogo curto com perguntas.</p><p class="mut small">Para treinar mais fora do app, procure no BBC Learning English (“English at Work”) ou no British Council LearnEnglish áudios de nível A1.</p>`,ex:[
- CE.listen('The flight is late.','tobe-is'),CE.listen('My manager is in the office.','tobe-is'),CE.listen('Are you ready for the meeting?','tobe-q'),CE.listen('The client is not at the hotel.','tobe-neg'),
- CE.lq('Good morning. Are you the new manager? Yes, I am. My name is Ana. Nice to meet you. The meeting is in room five. Thank you. Is the client here? No, he isn’t. He is at the airport.','Where is the client?',['At the airport','In room five','At the hotel'],'At the airport'),
- CE.lq('Good morning. Are you the new manager? Yes, I am. My name is Ana. Nice to meet you. The meeting is in room five. Thank you. Is the client here? No, he isn’t. He is at the airport.','Where is the meeting?',['In room five','At the airport','In room four'],'In room five')
-]},
-{k:'speak',title:'Speaking',min:5,teach:`<h2>Speaking</h2><p>Repita em voz alta, com o microfone (ou digitando, se não puder falar). Ouça o modelo antes. Repita até soar natural: o ritmo importa mais que a pressa.</p>`,ex:[
- CE.speak('I am a manager.','Eu sou gerente.'),CE.speak('The flight is not late.','O voo não está atrasado.'),CE.speak('Are you ready for the meeting?','Você está pronto para a reunião?')
-]},
-{k:'write',title:'Writing',min:5,teach:`<h2>Writing</h2><p>Escreva sem consultar. Eu corrijo os erros mais comuns, explico e mostro um modelo para você comparar.</p>`,ex:[
- CE.write('Apresente-se em uma reunião, em 4 frases: seu nome, profissão, empresa e cidade.',[need(/\b(I am|I'm)\b/i,'Use “I am” ou “I’m” para se apresentar')],'I am Saymon. I am a sales manager. I am from Brazil. My company is in technology.',8,'tobe-am'),
- CE.write('Você está no hotel. Escreva 2 frases: o seu nome e a sua reserva.',[need(/\b(am|is|are|'m|'s|'re)\b/i,'Use am, is ou are')],'I am Saymon. My reservation is for two nights.',6,'tobe-is')
-]},
 {k:'test',title:'Teste final da aula',min:10,n:10,pool:['gram','vocab','frases','listen']},
-{k:'review',title:'Revisão e memorização',min:5}
+{k:'review',title:'Revisão e memorização',min:10}
 ]};
 /* ---------- DIA 2: Present Simple, afirmativa e 3ª pessoa — 90 min ---------- */
 LESSONS[2]={n:2,lv:'A1',rules:['ps-form','ps-3s','ps-3s-es','ps-freq'],
