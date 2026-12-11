@@ -762,6 +762,7 @@ function exSubmitLesson(ex,inp){
 function showFb(ex,inp,g,next){
   const ok=g.pts>=1,half=g.pts>0&&g.pts<1,m=M();
   const line=ok?pick(m.ok):half?pick(m.almost):pick(m.bad);
+  document.querySelectorAll('.sheet.cs').forEach(x=>x.remove());
   const sheet=document.createElement('div');
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
@@ -815,7 +816,8 @@ function exView(ex,o){
   const prompt=`<div class="prompt">${esc(o.label)} · ${KIND[ex.t]}</div><p class="instr">${esc(qTask(ex))}</p>`;
   const dk=ex.t==='match'?'':`<button class="lnk" id="dk" style="display:block;margin:6px auto 0">Não sei</button>`;
   let body='',bind=()=>{};
-  const submit=inp=>o.onsubmit(inp);
+  let sent=false;                                  // evita enviar duas vezes (ex.: Verificar e depois Não sei com o feedback aberto)
+  const submit=inp=>{if(sent)return;sent=true;o.onsubmit(inp)};
   const typed=(ph,area)=>{
     body=`${area?`<textarea class="tarea" id="ti" placeholder="${ph}" autocapitalize="none" spellcheck="false"></textarea>`:`<input class="type" id="ti" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${ph}">`}<button class="btn" id="ck">Verificar</button>`;
     bind=()=>{const go=()=>{const v=$('#ti').value.trim();if(!v)return toast('Escreva a resposta.');submit(v)};$('#ck').onclick=go;if(!area)$('#ti').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#ti')&&$('#ti').focus(),60)};
