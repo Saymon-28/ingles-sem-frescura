@@ -572,7 +572,15 @@ function qAsk(ex,g){
     case 'fill':return ex.q.includes('___')
       ?'Complete a lacuna (___) com a palavra que falta para a frase ficar correta'+(opt?', escolhendo entre: '+opt:'')+'.'
       :'Escreva a palavra ou a frase pedida.';
-    case 'mc':case 'lq':return 'Escolha a única alternativa que deixa a frase correta ou responde ao que foi perguntado.';
+    case 'mc':case 'lq':{
+      const q=String(ex.q||'');
+      if(q.includes('___'))return 'Escolha a alternativa que completa a lacuna (___) e deixa a frase correta.';
+      if(/Qual frase est[aá] correta/i.test(q))return 'Escolha a frase escrita corretamente, sem erro de gramática.';
+      if(/O que voc[eê] ouviu/i.test(q))return 'Ouça o áudio e escolha a frase que você ouviu.';
+      if(/^Qual\b|^Which\b/.test(q))return 'Escolha a alternativa que responde a esta pergunta: “'+q+'”.';
+      if(ex.t==='lq')return 'Ouça o áudio e escolha a alternativa que responde à pergunta: “'+q+'”.';
+      return 'Escolha a alternativa que responde à pergunta: “'+q+'”.';
+    }
     case 'order':return 'Monte a frase em inglês, tocando nas palavras na ordem certa.';
     case 'tr':return 'Traduza para o inglês a frase em português: “'+ex.q+'”.';
     case 'voc':return 'Diga em português o que significa a palavra “'+ex.q+'”.';
@@ -624,18 +632,44 @@ function corrCard(ex,inp,g){
    ${(A.examples||[]).length?`<div class="cstep"><b>5 · Mais três exemplos</b><ul>${A.examples.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
    <div class="mut small" style="margin-top:6px">✨ Corrigido pela IA · nota ${g.score}%</div>`;
   }
-  return `<div class="cstep"><b>1 · Você escreveu</b><div>${you}</div></div>
-   <div class="cstep"><b>2 · Por que está errado</b><div><b>O que a questão pede:</b> ${esc(qAsk(ex,g))}<br><b>Por que errou:</b> ${esc(why)}</div></div>
-   ${ex.t==='match'?'':`<div class="cstep"><b>3 · Forma correta</b><div>${correct}</div></div>`}${fixed}
-   ${R?`<div class="cstep"><b>4 · Regra</b><div><b>${esc(R.n)}.</b> ${esc(R.rule)}</div></div>
-   <div class="cstep"><b>5 · Mais três exemplos</b><ul>${R.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;
+  const X=(typeof explainEx==='function')?explainEx(ex,inp,g):null;
+  const steps=[];
+  steps.push(['Você escreveu',`<div>${you}</div>`]);
+  const resumo=ex.why||(R&&R.why)||'';
+  let por=X&&X.mine?X.mine:why;
+  let s2=`<b>O que a questão pede:</b> ${esc(qAsk(ex,g))}<br><b>Por que errou:</b> ${esc(por)}`;
+  if(X&&X.mine&&resumo&&!X.mine.includes(resumo))s2+=`<br><b>Em resumo:</b> ${esc(resumo)}`;
+  steps.push(['Por que está errado',`<div>${s2}</div>`]);
+  if(ex.t!=='match')steps.push(['Forma correta',`<div>${correct}${(X&&X.right&&!(X.opts&&X.opts.length))?`<div class="why7">${esc(X.right)}</div>`:''}</div>`]);
+  if(fixed)steps.push(['Sua frase corrigida',`<div>${esc(g.fixed)}</div>`]);
+  if(X&&X.opts&&X.opts.length)steps.push(['Alternativa por alternativa',optList7(X.opts)]);
+  if(X&&X.extra)X.extra.forEach(e=>steps.push([e.h,`<div>${esc(e.t)}</div>`]));
+  if(R){
+    steps.push(['Regra',`<div><b>${esc(R.n)}.</b> ${esc(R.rule)}</div>`]);
+    steps.push(['Mais três exemplos',`<ul>${R.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`]);
+  }
+  return steps.map((s,k)=>`<div class="cstep"><b>${k+1} · ${esc(s[0])}</b>${s[1]}</div>`).join('');
+}
+function optList7(opts){
+  return '<div class="opts7">'+opts.map(o=>`<div class="opt7 ${o.ok?'ok':'no'}"><span class="mk7">${o.ok?'✅':'❌'}</span><div><b>${esc(o.o)}</b>${o.you?' <span class="you7">sua resposta</span>':''}<div class="t7">${esc(o.text)}</div></div></div>`).join('')+'</div>';
+}
+function okWhy7(ex,inp,g){
+  if(typeof explainEx!=='function'||!['mc','lq','fill','order','tr','listen','vocr','voc'].includes(ex.t))return '';
+  let X=null;try{X=explainEx(ex,inp,g)}catch(e){}
+  if(!X)return '';
+  const parts=[];
+  if(X.right)parts.push(`<div class="why7">${esc(X.right)}</div>`);
+  if(X.opts&&X.opts.length)parts.push(optList7(X.opts));
+  (X.extra||[]).forEach(e=>parts.push(`<div class="cstep"><b>${esc(e.h)}</b><div>${esc(e.t)}</div></div>`));
+  if(!parts.length)return '';
+  return `<details class="ok7"><summary>💡 Por que está certo?</summary>${parts.join('')}</details>`;
 }
 function vfRun(ex,g){
   const R=RCD[ex.r];
   const aiC=g&&g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length?g.ai.check:null;
   if(!R&&!aiC)return;
   const f=aiC||pick(R.fu);
-  const md=modal(`<h2>6 · Exercício de verificação</h2><p style="color:var(--txt);font-size:18px">${esc(f.q.replace('___','_____'))}</p><input class="tx" id="vfi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sua resposta">
+  const md=modal(`<h2>Exercício de verificação</h2><p style="color:var(--txt);font-size:18px">${esc(f.q.replace('___','_____'))}</p><input class="tx" id="vfi" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sua resposta">
    <div id="vfr" style="margin:10px 0"></div><div class="row"><button class="btn sec2" id="vfn">Não sei</button><button class="btn" id="vfo">Verificar</button></div>`);
   let done=false;
   const fin=inp=>{
@@ -766,8 +800,8 @@ function showFb(ex,inp,g,next){
   const sheet=document.createElement('div');
   sheet.className='sheet cs '+(ok?'ok':'bad');
   sheet.innerHTML=`<div><h3>${ok?'✅ Certo':half?'🟡 Quase':'❌ Errado'}</h3><p>${esc(line)}</p>
-   ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:''):corrCard(ex,inp,g)}
-   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}${(!ok&&S.api&&S.api.url&&['fill','mc','lq','tr','order','voc','vocr','listen'].includes(ex.t))?`<button class="btn sec2" id="aiq">🤖 Explicar a questão</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
+   ${ok?(ex.t==='tr'||ex.t==='listen'||ex.t==='write'||ex.t==='kw'?`<div class="cstep"><b>Modelo</b><div>${esc(g.ans||'')}</div></div>${g.ai&&g.ai.tip?`<div class="mut small" style="margin-top:6px">✨ ${esc(g.ai.tip)}</div>`:''}`:'')+okWhy7(ex,inp,g):corrCard(ex,inp,g)}
+   <div class="row" style="margin-top:12px">${(!ok&&((ex.r&&RCD[ex.r])||(g.ai&&g.ai.check&&g.ai.check.q&&g.ai.check.a.length)))?`<button class="btn sec2" id="vf">Verificar se aprendi</button>`:''}${(!ok&&ex.t==='speak'&&S.api&&S.api.url)?`<button class="btn sec2" id="aip">🤖 Dica de pronúncia</button>`:''}${(!ok&&S.api&&S.api.url&&['fill','mc','lq','tr','order','voc','vocr','listen'].includes(ex.t))?`<button class="btn sec2" id="aiq">🤖 Explicar mais a fundo</button>`:''}<button class="btn ${ok?'ok':'bad'}" id="cont">Continuar</button></div></div>`;
   app.appendChild(sheet);
   {const ck0=$('#ck'),dk0=$('#dk');if(ck0)ck0.disabled=true;if(dk0)dk0.style.pointerEvents='none'}   // trava os botões da questão enquanto o feedback está aberto
   if(!ok&&g.ans&&ex.t!=='voc'&&!['speak','write','kw','lq','match'].includes(ex.t))speak(String(g.ans),0,1);
@@ -777,9 +811,9 @@ function showFb(ex,inp,g,next){
   const vf=$('#vf');if(vf)vf.onclick=()=>vfRun(ex,g);
   const aiq=$('#aiq');if(aiq)aiq.onclick=async()=>{
     aiq.disabled=true;aiq.textContent='🤖 Explicando…';
-    const d=await aiExplain([{kind:'test',q:String(ex.q||ex.say||'').slice(0,200),user:Array.isArray(inp)?inp.join(' '):String(inp||'(em branco)'),correct:String(g.ans||'').slice(0,200)}]);
-    if(!d||!d.items[0]){aiq.disabled=false;aiq.textContent='🤖 Explicar a questão';return toast('IA indisponível agora. Use a explicação acima.')}
-    const box=document.createElement('div');box.className='cstep';box.innerHTML='<b>🤖 Explicação da IA</b><div>'+esc(d.items[0])+'</div>';
+    const d=await aiExplain([{kind:'test',q:String(ex.q||ex.say||'').slice(0,200),user:Array.isArray(inp)?inp.join(' '):String(inp||'(em branco)'),correct:String(g.ans||'').slice(0,200),options:Array.isArray(ex.o)?ex.o:undefined}]);
+    if(!d||!d.items[0]){aiq.disabled=false;aiq.textContent='🤖 Explicar mais a fundo';return toast('IA indisponível agora. Use a explicação acima.')}
+    const box=document.createElement('div');box.className='cstep';box.innerHTML='<b>🤖 Explicação da IA</b><div style="white-space:pre-line">'+esc(d.items[0])+'</div>';
     const cs=sheet.querySelectorAll('.cstep');(cs.length?cs[cs.length-1]:sheet.firstElementChild).after(box);aiq.remove();
   };
   const aip=$('#aip');if(aip)aip.onclick=async()=>{

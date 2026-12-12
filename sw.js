@@ -1,5 +1,5 @@
-const CACHE = 'isf-v38';
-const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './extras3.js', './extras4.js', './extras5.js', './extras6.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'isf-v39';
+const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './extras3.js', './extras4.js', './extras5.js', './extras6.js', './extras7.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

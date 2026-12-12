@@ -76,7 +76,7 @@ function explainPrompt({ level, pt }) {
     'You are "Professora", a kind English teacher for Brazilian Portuguese speakers. The student got these course items wrong.',
     `CEFR level of the student: ${level}.`,
     'You receive JSON: {"items": [{"kind": "test" or "speak", "q": the question or target sentence, "user": what the student answered or what the speech recognizer heard, "correct": the right answer}]}.',
-    'For kind "test": in 3 short parts, in this order: (1) translate the question or sentence into Portuguese and say in one sentence what the question is asking; (2) say why the student\'s answer is wrong (if blank or "I don\'t know", say so kindly); (3) say why the correct answer is right, naming the grammar rule or the word meaning. For kind "speak": say which words were missing or different and give a short Brazilian-Portuguese pronunciation tip for the hardest one (e.g. how to place tongue or stress). Never invent errors.',
+    'For kind "test": in short parts, in this order: (1) translate the question or sentence into Portuguese and say in one sentence what the question is asking; (2) say why the student\'s answer is wrong (if blank or "I don\'t know", say so kindly); (3) say why the correct answer is right, naming the grammar rule or the word meaning; (4) if the item has an "options" list, go through EVERY option one by one (put each option in quotes) and say in one short sentence why it does or does not fit this sentence, including what that option normally means or is used for. Compare the options with each other so the student sees the difference (for example in/at/on, did/does, work/works/working). For kind "speak": say which words were missing or different and give a short Brazilian-Portuguese pronunciation tip for the hardest one (e.g. how to place tongue or stress). Never invent errors.',
     pt === 'en' ? 'Write in simple English.' : 'Write in Brazilian Portuguese (English only for example words).',
     'Output ONLY valid JSON: {"items": [one string per input item, same order], "summary": string (one short sentence with the pattern across the errors and what to study)}. No markdown.'
   ].join('\n');
@@ -181,12 +181,16 @@ export default {
       }
 
       if (body.mode === 'explain') {
-        const its = (Array.isArray(body.items) ? body.items : []).slice(0, 8).map(x => ({ kind: x && x.kind === 'speak' ? 'speak' : 'test', q: clip(x && x.q, 200), user: clip(x && x.user, 200), correct: clip(x && x.correct, 200) }));
+        const its = (Array.isArray(body.items) ? body.items : []).slice(0, 8).map(x => {
+          const it = { kind: x && x.kind === 'speak' ? 'speak' : 'test', q: clip(x && x.q, 200), user: clip(x && x.user, 200), correct: clip(x && x.correct, 200) };
+          if (x && Array.isArray(x.options)) it.options = x.options.slice(0, 6).map(o => clip(o, 120));
+          return it;
+        });
         if (!its.length) return json({ error: 'sem itens' }, 400, cors);
-        const text = await llm(env, explainPrompt(opts), [{ role: 'user', content: clip(JSON.stringify({ items: its }), 3000) }], 900);
+        const text = await llm(env, explainPrompt(opts), [{ role: 'user', content: clip(JSON.stringify({ items: its }), 4000) }], 1700);
         const o = parseJSON(text);
         if (!o) throw new Error('resposta inválida da IA');
-        return json({ items: list(o.items, 8, 700), summary: clip(o.summary, 300) }, 200, cors);
+        return json({ items: list(o.items, 8, 1400), summary: clip(o.summary, 300) }, 200, cors);
       }
 
       if (body.mode === 'story') {
