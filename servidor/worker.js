@@ -82,6 +82,15 @@ function explainPrompt({ level, pt }) {
   ].join('\n');
 }
 
+function storyPrompt({ level, pt }) {
+  return [
+    'You write short spoken introductions for a slow-English listening feature, for a Brazilian Portuguese speaker.',
+    `CEFR level of the student: ${level}. Use short sentences (6-12 words), common words, simple tenses, and a calm, friendly narrator voice. No lists, no markdown, no emojis.`,
+    'You receive JSON: {"topic": the subject chosen by the student}. Write an introduction to that subject of exactly 8 sentences: hook, what it is, why it matters, two or three interesting points, a practical tip, and a closing sentence.',
+    'Output ONLY valid JSON: {"title": string (short English title), "sentences": [{"en": string, "pt": string (natural Brazilian Portuguese translation)}] (8 items), "words": [{"en": string, "pt": string}] (3 useful words from the text)}.'
+  ].join('\n');
+}
+
 function insightPrompt({ mood, adult, level, pt, name }) {
   return [
     'You are an English learning coach analyzing the activity data of a Brazilian Portuguese speaker using a practice app.',
@@ -178,6 +187,18 @@ export default {
         const o = parseJSON(text);
         if (!o) throw new Error('resposta inválida da IA');
         return json({ items: list(o.items, 8, 700), summary: clip(o.summary, 300) }, 200, cors);
+      }
+
+      if (body.mode === 'story') {
+        const topic = clip(body.topic, 80);
+        if (!topic) return json({ error: 'sem tema' }, 400, cors);
+        const text = await llm(env, storyPrompt(opts), [{ role: 'user', content: JSON.stringify({ topic }) }], 1400);
+        const o = parseJSON(text);
+        if (!o || !Array.isArray(o.sentences)) throw new Error('resposta inválida da IA');
+        const sents = o.sentences.slice(0, 10).map(x => ({ en: clip(x && x.en, 200), pt: clip(x && x.pt, 240) })).filter(x => x.en);
+        if (sents.length < 3) throw new Error('história curta demais');
+        const words = (Array.isArray(o.words) ? o.words : []).slice(0, 4).map(x => ({ en: clip(x && x.en, 40), pt: clip(x && x.pt, 60) })).filter(x => x.en);
+        return json({ title: clip(o.title, 80), sentences: sents, words }, 200, cors);
       }
 
       if (body.mode === 'insights') {
