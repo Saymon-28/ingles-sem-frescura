@@ -249,8 +249,9 @@ const SG_S=new Set(['boss','business','news','class','address','process','bus','
 const PLN=new Set(['people','children','men','women','police','staff']);
 function ctxOf(q){
   q=String(q||'');
-  const hint=(q.match(/\(([^()]*)\)\s*$/)||[])[1]||'';
-  const body=q.replace(/\([^()]*\)\s*$/,'').trim();
+  const hs=q.match(/\(([^()]*)\)/g)||[];
+  const hint=hs.length?hs[hs.length-1].slice(1,-1):'';
+  const body=q.replace(/\s*\([^()]*\)/g,'').trim();
   const t=tokz(body);
   const bi=t.indexOf('@@');
   const c={body,hint,t,bi,all:t.filter(x=>!PUN.test(x)&&x!=='@@'),hasQ:/\?/.test(body),before:[],pre:[],post:[]};
@@ -907,7 +908,7 @@ function glossLine(text,max){
 function optionsOf(ex){
   if((ex.t==='mc'||ex.t==='lq')&&ex.o)return ex.o.slice();
   if(ex.t==='fill'&&ex.q&&ex.q.includes('___')){
-    const m=ex.q.match(/\(([^()]*\/[^()]*)\)\s*$/);
+    const m=ex.q.match(/\(([^()]*\/[^()]*)\)/);
     if(m)return m[1].replace(/^[^:]*:/,'').split('/').map(s=>s.trim()).filter(Boolean);
   }
   return null;
@@ -951,7 +952,7 @@ function explainEx(ex,inp,g){
       const mine=res.opts.find(x=>x.you);if(mine)res.mine=mine.text;
     }else if(ex.t==='fill'&&ex.q.includes('___')){
       // digitou uma palavra: compara com a certa
-      const hint=(ex.q.match(/\(([^()]*)\)\s*$/)||[])[1]||'';
+      const hint=((ex.q.match(/\(([^()]*)\)/g)||[]).pop()||'').slice(1,-1);
       if(yl&&yl!==lc(correct)&&!/\s/.test(yl)&&!/\s/.test(correct)){
         const n=optNotes([you,correct],correct,ex.q,{rule:ex.why||(R&&R.why)||''});
         const mi=n.notes.find(x=>!x.ok),ri=n.notes.find(x=>x.ok);
@@ -994,6 +995,185 @@ function explainEx(ex,inp,g){
   }catch(e){}
   return res;
 }
+
+/* ============ 💡 DICA (sem entregar a resposta) ============ */
+const FAMTXT={
+ prep:'Esta questão é sobre preposições: palavrinhas que ligam a frase a um tempo, a um lugar ou a um meio.',
+ aux:'Esta questão é sobre verbos auxiliares: palavrinhas que ajudam o verbo principal e mudam conforme o sujeito e o tempo da frase.',
+ v:'Esta questão é sobre a forma do verbo: base, com -s, com -ing ou no passado.',
+ det:'Esta questão é sobre artigos, quantidades e palavras de apontar: palavrinhas que vêm antes de um substantivo.',
+ poss:'Esta questão é sobre possessivos e pronomes: de quem a frase está falando.',
+ pron:'Esta questão é sobre pronomes: de quem a frase está falando.',
+ wh:'Esta questão é sobre palavras de pergunta: cada uma pergunta uma coisa diferente (tempo, lugar, pessoa, motivo, modo…).',
+ conn:'Esta questão é sobre palavras de ligação: elas mostram a relação entre duas ideias (causa, consequência, contraste…).',
+ comp:'Esta questão é sobre comparar coisas: comparativo (duas coisas) e superlativo (um grupo).',
+ phr:'Esta questão é sobre tempos verbais: qual forma do verbo combina com o momento da ação.'
+};
+const TYPETXT={
+ order:'Esta questão é sobre a ordem das palavras: em inglês a ordem da frase é diferente da do português.',
+ tr:'Esta questão é de tradução: você passa uma frase do português para o inglês.',
+ voc:'Esta questão é de vocabulário: o que a palavra em inglês significa.',
+ vocr:'Esta questão é de vocabulário: como se diz a palavra em inglês.',
+ listen:'Esta questão é de escuta: você ouve uma frase e escreve o que ouviu.',
+ match:'Esta questão é de vocabulário: ligar cada palavra ao seu significado.',
+ kw:'Esta questão é de leitura: a resposta está no texto.',
+ write:'Esta questão é de escrita: você cria as suas próprias frases em inglês.'
+};
+const CAP1=x=>x?x[0].toUpperCase()+x.slice(1):x;
+function revGloss(q){
+  const m=GL(),words=lc(q).replace(/[^a-záàâãéêíóôõúç ]/g,' ').split(/\s+/).filter(w=>w.length>=3);
+  const out=[];
+  Object.keys(m).forEach(en=>{const pt=lc(m[en].pt).replace(/[^a-záàâãéêíóôõúç ]/g,'').trim();if(pt&&words.includes(pt)&&out.length<5&&!out.some(x=>x.startsWith(pt+' ')))out.push(pt+' = '+en)});
+  return out;
+}
+function hintInfo(ex){
+  const t=ex.t;
+  const info={what:'',todo:(typeof qTask==='function'?qTask(ex):''),clues:[],opts:null,correct:''};
+  const opts=optionsOf(ex);
+  const correct=(t==='mc'||t==='lq')?ex.a:(ex.a&&ex.a[0])||'';
+  info.correct=correct;info.opts=opts;
+  let fam='gen',c=null,similar=false;
+  if(ex.q&&ex.q.includes('___')){c=ctxOf(ex.q);c.subj=subjOf(c);c.mk=markersOf(c)}
+  if(opts){
+    fam=famOf(opts,correct);
+    if(t==='mc'&&!ex.q.includes('___')&&similarSentences(opts,correct)){similar=true;fam='sent'}
+  }
+  if(t==='mc'||(t==='fill'&&opts)){
+    if(similar)info.what='Esta questão é de gramática: só uma das frases está escrita corretamente. As outras têm um erro.';
+    else if(FAMTXT[fam])info.what=FAMTXT[fam];
+    else info.what='Esta questão pede para escolher a alternativa que melhor completa a frase ou responde ao que foi perguntado.';
+  }else if(t==='lq'){
+    info.what=lc(ex.say).replace(/[^a-z' ]/g,'').trim()===lc(correct).replace(/[^a-z' ]/g,'').trim()?'Esta questão é de escuta: você ouve uma frase e escolhe qual foi dita.':'Esta questão é de compreensão: você ouve um áudio e responde sobre o que foi dito.';
+  }else if(t==='fill'){
+    const hint=((String(ex.q).match(/\(([^()]*)\)/g)||[]).pop()||'').slice(1,-1);
+    if(hint&&/^[a-z]+$/.test(hint)&&formsOf(hint).base)info.what='Esta questão é sobre a forma do verbo: o verbo entre parênteses está no infinitivo, e você ajusta a forma ao sujeito e ao tempo da frase.';
+    else if(hint)info.what='Esta questão é de vocabulário: escreva em inglês a palavra que a dica entre parênteses pede.';
+    else info.what='Esta questão pede a palavra que falta na frase. Pense na gramática e no sentido da frase.';
+  }else info.what=TYPETXT[t]||'';
+  const cl=info.clues;
+  if(c){
+    const m=c.mk[0];
+    if(m)cl.push('“'+m.w+'” '+(m.t==='perf'?'é uma palavra típica do present perfect (passado ligado ao presente)':MKTXT[m.t])+'.');
+    if((fam==='aux'||fam==='v')&&c.subj)cl.push(CAP1(sDesc(c.subj))+'.');
+    if(fam==='aux'||fam==='v'){
+      const a=c.pre[c.pre.length-1],b=c.post[0];
+      if(a||b)cl.push('Olhe as palavras ao redor da lacuna'+(a?': antes vem “'+a+'”':'')+(b?(a?' e':':')+' depois vem “'+b+'”':'')+'. Elas mostram que forma a palavra precisa ter.');
+    }
+    if(fam==='prep'){
+      const pc=prepCat(c,lc(correct)),n0=c.post[0];
+      cl.push(n0?'Olhe o que vem depois da lacuna: “'+(pc?cap(pc.w):cap(n0))+'”. Pense: é um dia, uma hora, um mês, um ano ou um lugar? Cada preposição combina com um tipo diferente.':'Pense no que a lacuna liga: um tempo, um lugar ou um meio?');
+    }
+    if(fam==='det'){
+      const lc0=lc(correct);
+      if(lc0==='a'||lc0==='an')cl.push('Olhe o SOM inicial da palavra que vem depois da lacuna: é som de vogal ou de consoante?');
+      else if(lc0==='some'||lc0==='any')cl.push('A frase é afirmativa, negativa ou uma pergunta? Isso decide a escolha.');
+      else if(/^(this|that|these|those)$/.test(lc0))cl.push('A palavra depois da lacuna está no singular ou no plural?');
+      else cl.push('Pense se a frase fala de algo específico, já conhecido, ou de algo qualquer.');
+    }
+    if(fam==='poss'||fam==='pron')cl.push('Quem é a pessoa de quem a frase fala? Procure o pronome (he, she, they…) na frase anterior.');
+    if(fam==='wh')cl.push('Pense no que a pergunta quer saber: o tempo, o lugar, a pessoa, o motivo ou o modo?');
+    if(fam==='conn')cl.push('Qual é a relação entre as duas partes da frase: causa, consequência ou contraste?');
+    if(fam==='comp')cl.push('Procure palavras como “than”, “as … as” ou “in / of” na frase: elas mostram o tipo de comparação.');
+    if(fam==='phr'&&!m)cl.push('Procure palavras de tempo na frase (yesterday, now, tomorrow, already…) e pense em qual momento a ação acontece.');
+  }
+  if(similar)cl.push('Compare as alternativas: elas são quase iguais. Procure o que muda de uma para outra (forma do verbo, auxiliar, ordem das palavras).');
+  if(t==='lq')cl.push('Leia a pergunta e as alternativas antes de ouvir. Use o 🐢 Devagar para ouvir de novo.');
+  if(t==='listen')cl.push('Ouça com o 🐢 Devagar e escreva palavra por palavra. Não se preocupe com a ortografia no começo.');
+  if(t==='order')cl.push('Primeiro ache o sujeito (quem faz a ação) e o verbo. Depois encaixe o resto: lugar e tempo ficam no fim.');
+  if(t==='tr')cl.push('Pense na estrutura: quem faz (sujeito) + o que faz (verbo) + complemento. Em inglês o sujeito aparece sempre.');
+  if(t==='voc')cl.push('Fale a palavra em voz alta (🔊) e pense em frases onde você já a viu.');
+  if(t==='vocr')cl.push('Pense em uma frase em português com essa palavra e traduza a frase inteira.');
+  if(t==='match')cl.push('Comece pelas palavras que você já conhece e deixe as difíceis para o final: sobra menos opção.');
+  if(t==='kw')cl.push('Leia a pergunta primeiro e procure a palavra-chave dela dentro do texto.');
+  if(t==='write')cl.push('Use as estruturas da aula de hoje. Frases curtas e corretas valem mais do que frases longas com erro.');
+  if(t==='fill'&&!opts&&c&&c.hint&&/^[a-z]+$/.test(c.hint)&&formsOf(c.hint).base&&!c.mk[0]&&!c.subj)cl.push('Veja o sujeito e as palavras de tempo da frase para decidir a forma do verbo.');
+  if(!cl.length)cl.push('Leia a frase inteira, devagar, e pense no sentido de cada parte antes de responder.');
+  return info;
+}
+// pista extra: elimina uma alternativa errada, ou mostra letras / primeira palavra
+function hintExtra(ex,info,used){
+  const t=ex.t,correct=String(info.correct||'');
+  if(info.opts&&(t==='mc'||t==='lq'||t==='fill')){
+    const wrong=info.opts.filter(o=>lc(o).trim()!==lc(correct).trim()&&!used.includes(o));
+    if(!wrong.length)return null;
+    const o=wrong[0];
+    let txt='Descarte “'+o+'”: ela não combina com esta frase.';
+    if(t==='mc'&&ex.o&&!similarSentences(ex.o,ex.a)){
+      try{const n=optNotes(ex.o,ex.a,ex.q,{});const x=n.notes.find(z=>lc(z.o)===lc(o));
+        if(x){const d=x.text.split(/ Não serve aqui| O erro está| Essa informação| Não foi essa/)[0].trim();if(d&&d!==x.text&&d.length>10)txt='Descarte “'+o+'”. '+d+' Isso não combina com o resto da frase.'}}catch(e){}
+    }
+    return {text:txt,elim:o,key:o};
+  }
+  if(t==='order'){const w=String(correct).split(' ')[0];return {text:'A frase começa com “'+w+'”.',key:'first'}}
+  if(t==='tr'){
+    const g=revGloss(ex.q);const first=String(correct).split(' ')[0];
+    return {text:(g.length?'Palavras úteis das suas aulas: '+g.join(' · ')+'. ':'')+'A frase começa com “'+first+'”.',key:'tr'};
+  }
+  if(t==='listen'){const w=String(correct).split(/\s+/);return {text:'A frase tem '+w.length+' palavras e começa com “'+w[0]+'”.',key:'listen'}}
+  if(t==='fill'||t==='voc'||t==='vocr'||t==='kw'){
+    if(!correct||t==='kw')return null;
+    const pat=correct.split(' ').map(x=>x.length<=1?x:x[0]+' '+Array(x.length-1).fill('_').join(' ')).join('   ');
+    return {text:'A resposta começa com “'+correct[0]+'” e tem '+correct.replace(/\s/g,'').length+' letras:  '+pat,key:'pat'};
+  }
+  return null;
+}
+function hintOpen(ex){
+  const info=hintInfo(ex);
+  let shown=[];
+  const md=modal(`<h2>💡 Dica</h2>
+    ${info.what?`<div class="cstep"><b>O que é esta questão</b><div>${esc(info.what)}</div></div>`:''}
+    ${info.todo?`<div class="cstep"><b>O que fazer</b><div>${esc(info.todo)}</div></div>`:''}
+    <div class="cstep"><b>Pistas</b><ul>${info.clues.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    ${ex.diag?'<p class="mut small">No nivelamento, usar a dica vale meio ponto nesta questão, para o plano de aulas ficar honesto.</p>':''}
+    <div id="hx"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec2" id="hmore">Mais uma pista</button><button class="btn" id="hok">Entendi</button></div>`);
+  ex._h7=true;
+  try{const c=CS();c.hintN=(c.hintN||0)+1;save()}catch(e){}
+  const more=md.querySelector('#hmore'),box=md.querySelector('#hx');
+  const next=()=>{
+    const x=hintExtra(ex,info,shown);
+    if(!x){more.style.display='none';return}
+    shown.push(x.key);
+    const d=document.createElement('div');d.className='cstep';d.innerHTML='<b>Pista extra</b><div style="white-space:pre-wrap">'+esc(x.text)+'</div>';
+    box.appendChild(d);
+    if(x.elim){document.querySelectorAll('#opts .opt').forEach(b=>{if(b.dataset.v===x.elim)b.classList.add('elim7')})}
+    if(!hintExtra(ex,info,shown))more.style.display='none';
+  };
+  if(!hintExtra(ex,info,[]))more.style.display='none';
+  more.onclick=next;
+  md.querySelector('#hok').onclick=()=>md.remove();
+}
+(function(){
+  const st=document.createElement('style');
+  st.textContent='.hintrow{display:flex;justify-content:flex-end;margin:2px 0 4px}.hint7{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.55);color:#ffd166;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer}.hint7:active{transform:scale(.97)}.opt.elim7{opacity:.32;text-decoration:line-through;pointer-events:none}';
+  document.head.appendChild(st);
+})();
+if(typeof exView==='function'){
+  const _ev=exView;
+  exView=function(ex,o){
+    ex._h7=false;
+    const r=_ev(ex,o);
+    try{
+      if(o&&o.mode!=='test'&&o.mode!=='exam'&&ex.t!=='speak'&&ex.t!=='write'){
+        const ins=document.querySelector('.instr');
+        if(ins&&!document.querySelector('#hint7')){
+          ins.insertAdjacentHTML('afterend','<div class="hintrow"><button class="hint7" id="hint7" aria-label="Dica">💡 Dica</button></div>');
+          document.querySelector('#hint7').onclick=()=>hintOpen(ex);
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+}
+if(typeof gradeEx==='function'){
+  const _gx=gradeEx;
+  gradeEx=function(ex,inp){
+    const g=_gx(ex,inp);
+    if(ex&&ex.diag&&ex._h7&&g&&g.pts>0.5)g.pts=0.5;
+    return g;
+  };
+}
+window.hintInfo7=hintInfo;
 window.explainEx=explainEx;
 window.optNotes7=optNotes;
 window.glossOf7=glossOf;
