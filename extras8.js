@@ -111,6 +111,7 @@ function reorg(){
   const anchor=document.querySelector('#gcurso');
   if(!anchor||document.querySelector('.todo8'))return;
   try{if(CS().start){const t=document.querySelector('.tip');if(t&&t.querySelector('#tipx'))t.remove()}}catch(e){}
+  try{document.querySelectorAll('#app .card2').forEach(c=>{const b=c.querySelector(':scope > b');if(b&&/Faça um backup/.test(b.textContent))c.remove()})}catch(e){}
   const list=steps();
   const nextStep=list.find(s=>!s.done&&!s.rest&&s.go&&s.id!=='up');
   const nextId=nextStep?nextStep.id:null;

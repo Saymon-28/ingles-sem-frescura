@@ -1,4 +1,4 @@
-const CACHE = 'isf-v43';
+const CACHE = 'isf-v44';
 const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './extras3.js', './extras4.js', './extras5.js', './extras6.js', './extras7.js','./extras8.js',  './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,11 +16,11 @@ self.addEventListener('activate', e => {
 // responde com o cache depois de 4 s.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const fromCache = () => caches.match(e.request).then(r => r || caches.match('./index.html'));
+  const fromCache = () => caches.match(e.request,{ignoreSearch:true}).then(r => r || caches.match('./index.html'));
   const net = fetch(e.request, { cache: 'no-store' }).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   });
-  const slow = new Promise(res => setTimeout(() => caches.match(e.request).then(r => r ? res(r) : null), 4000));
+  const slow = new Promise(res => setTimeout(() => caches.match(e.request,{ignoreSearch:true}).then(r => r ? res(r) : null), 4000));
   e.respondWith(Promise.race([net.catch(() => fromCache()), slow]).then(r => r || net.catch(() => fromCache())));
 });
