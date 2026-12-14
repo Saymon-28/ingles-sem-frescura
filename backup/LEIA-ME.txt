@@ -1,4 +1,0 @@
-Backup da tela Início organizada (v41).
-Para restaurar: mover inicio-v41-extras8.js para a raiz como extras8.js e
-acrescentar <script src="extras8.js"></script> depois de extras7.js no index.html,
-além de './extras8.js' no sw.js (ASSETS) e 'extras8.js' no extras2.js (FILES).

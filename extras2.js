@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ---------- OFFLINE / MODO VOO ---------- */
-const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./extras3.js','./extras4.js','./extras5.js','./extras6.js','./extras7.js','./manifest.json','./icon-192.png'];
+const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./extras3.js','./extras4.js','./extras5.js','./extras6.js','./extras7.js','./extras8.js','./manifest.json','./icon-192.png'];
 async function vooCheck(){
   const out={cached:0,miss:[],sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine};
   if(!('caches' in window)){out.miss=FILES.slice();return out}
@@ -159,13 +159,7 @@ perfil=function(){_perfil2();
   $('#vvoo').onclick=vooScreen;$('#vaud').onclick=audioScreen;
   $('#vbk').onclick=()=>{bkExport();setTimeout(perfil,600)};$('#vrs').onclick=bkImport;
 };
-const _hoje2=hoje;
-hoje=function(){_hoje2();
-  if(!S.onboarded||!S.xp||bkDays()<7)return;
-  const g=$('#gcurso');if(!g)return;
-  g.insertAdjacentHTML('beforebegin',`<div class="card2"><b>💾 Faça um backup</b><div class="mut small" style="margin:4px 0 8px">${bkDays()>=999?'Você ainda não salvou nenhum backup.':'Último backup há '+bkDays()+' dias.'} Se o app for apagado, o progresso se perde.</div><button class="btn sm" id="bkn">Salvar backup agora</button></div>`);
-  $('#bkn').onclick=()=>{bkExport();setTimeout(hoje,600)};
-};
+/* (v43) cartão de lembrete de backup removido da Início; o backup continua em Perfil */
 
 /* ---------- CONQUISTAS DO CURSO ---------- */
 const cd=()=>Object.values(CS().lessons).filter(x=>x.done).length;
