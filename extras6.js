@@ -79,37 +79,74 @@ const STORIES=[
 let SL=null;   // estado do player
 function slSpeeds(){return [['Muito devagar',.5],['Devagar',.65],['Normal lento',.8]]}
 function slStop(){if(SL){SL.tok++;SL.playing=false}if('speechSynthesis' in window)speechSynthesis.cancel();clearTimeout(SL&&SL.t)}
+/* ---- nível e trilha de histórias longas (v50) ---- */
+const SL_UNLOCK={1:0,2:12,3:30};
+function slDays(){try{return doneDays()}catch(e){return 0}}
+function slTier(){const d=slDays();return d>=SL_UNLOCK[3]?3:d>=SL_UNLOCK[2]?2:1}
+function slLevel(){const d=slDays();return d<8?'A1':d<30?'A2':'B1'}
+function slTierName(t){return t===1?'Iniciante':t===2?'Intermediário':'Avançado'}
+function slFullStory(id){
+  const f=FULLS[id],n=f.s.length,k=f.ch.length;
+  return {id,title:f.title,topic:f.title,sentences:f.s.map(a=>({en:a[0],pt:a[1]})),
+    words:f.words.map(w=>({en:w[0],pt:w[1]})),
+    chapters:f.ch.map((t,c)=>({start:Math.round(c*n/k),title:t}))};
+}
+function slMinutes(n){return Math.max(1,Math.round(n*6.6/60))}
 function slScreen(){
   slStop();SL=null;
-  const hasAI=!!(S.api&&S.api.url);
+  const hasAI=!!(S.api&&S.api.url),tier=slTier(),days=slDays();
+  S.slDone=S.slDone||{};S.slPos=S.slPos||{};
+  const ids=Object.keys(FULLS).sort((a,b)=>FULLS[a].tier-FULLS[b].tier);
+  const row=id=>{const f=FULLS[id],locked=f.tier>tier,pos=S.slPos[id],done=S.slDone[id];
+    const mins=slMinutes(f.s.length);
+    const tag=locked?`🔒 libera no Dia ${SL_UNLOCK[f.tier]}`:(done?'✅ ouvida':(pos?`▶ parou na frase ${pos+1}`:(f.tier===tier?'⭐ para o seu nível':(f.tier<tier?'revisão':'novo')))); 
+    return `<button class="unit" data-f="${id}" ${locked?'style="opacity:.55"':''}><div class="em">${locked?'🔒':'🎧'}</div><div style="flex:1"><h3>${esc(f.title)}</h3><small>~${mins} min · ${f.ch.length} capítulos · ${slTierName(f.tier)} · ${tag}</small></div></button>`};
   shell(`<button class="back" id="b">← Conversa</button><div class="top"><h2>🎧 Histórias lentas</h2></div>
-  <p class="mut small" style="margin:0 4px 10px">Escolha um tema. O app conta uma introdução em inglês, <b>devagar e com pausas</b>, com legenda. Funciona sem internet nos temas abaixo.</p>
+  <p class="mut small" style="margin:0 4px 10px">Histórias de <b>cerca de 10 minutos</b>, contadas devagar, com pausas e legenda. Seu nível agora: <b>${slTierName(tier)}</b> (${days} dia${days===1?'':'s'} concluído${days===1?'':'s'}). Novas histórias abrem conforme você avança nas aulas. Funciona sem internet.</p>
+  <div class="list">${ids.map(row).join('')}</div>
+  <div class="sec">Introduções rápidas (1–2 min)</div>
   <div class="list">${STORIES.map((x,i)=>`<button class="unit" data-i="${i}"><div class="em">${x.ic}</div><div style="flex:1"><h3>${esc(x.t)}</h3><small>${esc(x.title)} · ${x.s.length} frases</small></div></button>`).join('')}</div>
   <div class="sec">Seu próprio tema</div>
-  <div class="card2"><p class="mut small" style="margin:0 0 8px">${hasAI?'Escreva qualquer assunto e a IA cria a introdução no seu nível.':'Ligue a IA em Perfil para criar histórias sobre qualquer assunto.'}</p>
+  <div class="card2"><p class="mut small" style="margin:0 0 8px">${hasAI?'Escreva qualquer assunto e a IA cria uma história de cerca de 10 minutos, no seu nível ('+slLevel()+'). Leva cerca de 1 minuto para ficar pronta.':'Ligue a IA em Perfil para criar histórias sobre qualquer assunto.'}</p>
    <input class="tx" id="sltp" placeholder="ex.: telemetria de caminhões, futebol, café…" maxlength="60" ${hasAI?'':'disabled'} style="margin-bottom:8px">
-   <button class="btn" id="slgo" ${hasAI?'':'disabled'}>Criar história</button></div>`,'conv');
+   <div class="row"><button class="btn" id="slgo" ${hasAI?'':'disabled'}>História de 10 min</button><button class="btn sec2" id="slgo1" ${hasAI?'':'disabled'}>Rápida (1 min)</button></div></div>`,'conv');
   $('#b').onclick=conversa;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=b.dataset.f,f=FULLS[id];
+    if(f.tier>tier)return toast('Esta história abre no Dia '+SL_UNLOCK[f.tier]+'. Continue as aulas!');
+    slPlayer(slFullStory(id),S.slPos[id]||0)});
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=STORIES[+b.dataset.i];slPlayer({title:x.title,topic:x.t,sentences:x.s.map(a=>({en:a[0],pt:a[1]})),words:[]})});
-  const g=$('#slgo');if(g)g.onclick=async()=>{
-    const tp=$('#sltp').value.trim();if(!tp)return toast('Escreva o tema primeiro.');
-    if(!navigator.onLine)return toast('Sem internet: use um dos temas prontos.');
-    g.disabled=true;g.textContent='A IA está escrevendo…';
+  const ask=async(tp,long,g)=>{
+    if(!tp)return toast('Escreva o tema primeiro.');
+    if(!navigator.onLine)return toast('Sem internet: use uma das histórias prontas.');
+    const btns=[$('#slgo'),$('#slgo1')];btns.forEach(x=>x.disabled=true);
+    const call=body=>fetch(S.api.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':S.api.token||''},body:JSON.stringify(Object.assign({topic:tp,level:slLevel(),pt:S.pt||'pt'},body))}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok||!d.sentences)throw new Error(d.error||'erro '+r.status);return d});
     try{
-      const r=await fetch(S.api.url,{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':S.api.token||''},body:JSON.stringify({mode:'story',topic:tp,level:S.level||'A2',pt:S.pt||'pt'})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok||!d.sentences)throw new Error(d.error||'erro '+r.status);
-      slPlayer({title:d.title||tp,topic:tp,sentences:d.sentences,words:d.words||[]});
-    }catch(e){g.disabled=false;g.textContent='Criar história';toast('Não consegui criar agora ('+String(e.message).slice(0,60)+'). Tente um tema pronto.')}
+      if(!long){g.textContent='A IA está escrevendo…';
+        const d=await call({mode:'story'});slPlayer({title:d.title||tp,topic:tp,sentences:d.sentences,words:d.words||[]});return}
+      const P=4;let all=[],words=[],title='';
+      for(let p=1;p<=P;p++){
+        g.textContent='Escrevendo parte '+p+' de '+P+'…';
+        try{
+          const d=await call({mode:'story',part:p,parts:P,count:20,previous:all.slice(-3).map(x=>x.en)});
+          if(!title)title=d.title||tp;all=all.concat(d.sentences);words=words.concat(d.words||[]);
+        }catch(e){if(p===1)throw e;toast('Parte '+p+' falhou. Vou usar o que já ficou pronto.');break}
+      }
+      const n=all.length,k=Math.min(4,Math.max(1,Math.round(n/20)));
+      slPlayer({title,topic:tp,sentences:all,words:words.slice(0,6),
+        chapters:Array.from({length:k},(_,c)=>({start:Math.round(c*n/k),title:'Parte '+(c+1)}))});
+    }catch(e){btns.forEach(x=>x.disabled=false);$('#slgo').textContent='História de 10 min';$('#slgo1').textContent='Rápida (1 min)';toast('Não consegui criar agora ('+String(e.message).slice(0,60)+'). Tente uma história pronta.')}
   };
+  const g=$('#slgo');if(g)g.onclick=()=>ask($('#sltp').value.trim(),true,g);
+  const g1=$('#slgo1');if(g1)g1.onclick=()=>ask($('#sltp').value.trim(),false,g1);
 }
-function slPlayer(story){
+function slPlayer(story,startAt){
   slStop();
-  SL={story,i:0,rate:S.slRate||.65,sub:S.slSub||'both',pause:S.slPause||1.4,playing:false,tok:0,t:null};
+  SL={story,i:Math.min(startAt||0,Math.max(0,story.sentences.length-1)),rate:S.slRate||.65,sub:S.slSub||'both',pause:S.slPause||1.4,playing:false,tok:0,t:null};
   const st=story;
   view='story';
   full(`<div class="q-top"><button class="x" id="slx" aria-label="Sair">✕</button><b style="flex:1;text-align:center">${esc(st.title)}</b><span class="chip" id="slc">1/${st.sentences.length}</span></div>
-   <div class="bar" style="margin:8px 0 14px"><i id="slbar" style="width:0"></i></div>
+   <div class="bar" style="margin:8px 0 8px"><i id="slbar" style="width:0"></i></div>
+   ${st.chapters&&st.chapters.length>1?`<div id="slch" class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">${st.chapters.map((c,k)=>`<button class="chip" data-ch="${k}" style="cursor:pointer" title="${esc(c.title)}">${k+1}</button>`).join('')}</div><div id="slchn" class="mut small" style="margin:0 0 8px"></div>`:''}
    <div class="card2" style="min-height:190px;display:flex;flex-direction:column;justify-content:center;text-align:center">
     <div id="slen" style="font-size:24px;line-height:1.35;font-weight:700"></div>
     <div id="slpt" class="mut" style="font-size:16px;margin-top:12px"></div></div>
@@ -127,6 +164,10 @@ function slPlayer(story){
     $('#slen').textContent=SL.sub==='off'?'· · ·':s.en;
     $('#slpt').textContent=SL.sub==='both'?s.pt:'';
     $('#slc').textContent=(SL.i+1)+'/'+st.sentences.length;
+    if(st.chapters&&st.chapters.length>1){let c=0;st.chapters.forEach((x,k)=>{if(SL.i>=x.start)c=k});
+      const e=$('#slchn');if(e)e.textContent='Capítulo '+(c+1)+' de '+st.chapters.length+' · '+st.chapters[c].title;
+      app.querySelectorAll('[data-ch]').forEach(b=>{const on=+b.dataset.ch===c;b.style.opacity=on?'1':'.55';b.style.outline=on?'1px solid var(--cy,#22d3ee)':'none'})}
+    if(st.id){S.slPos=S.slPos||{};S.slPos[st.id]=SL.i;if(SL.done){S.slDone=S.slDone||{};S.slDone[st.id]=true;delete S.slPos[st.id]}if(SL.i%4===0||SL.done)save()}
     $('#slbar').style.width=((SL.i+1)/st.sentences.length*100)+'%';
     $('#slplay').textContent=SL.playing?'⏸ Pausar':(SL.i>=st.sentences.length-1&&SL.done?'↻ Ouvir de novo':'▶ Ouvir');
   };
@@ -149,6 +190,7 @@ function slPlayer(story){
   $('#slplay').onclick=play;
   $('#slprev').onclick=()=>jump(-1);$('#slnext').onclick=()=>jump(1);
   $('#slrep').onclick=()=>{SL.tok++;clearTimeout(SL.t);if('speechSynthesis' in window)speechSynthesis.cancel();SL.playing=true;draw();speakCur()};
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const was=SL.playing;SL.tok++;clearTimeout(SL.t);if('speechSynthesis' in window)speechSynthesis.cancel();SL.done=false;SL.i=st.chapters[+b.dataset.ch].start;draw();if(was){SL.playing=true;SL.tok++;speakCur()}});
   $('#slx').onclick=()=>{slStop();SL=null;slScreen()};
   $('#slsp').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;SL.rate=v;S.slRate=v;save();$('#slsp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
   $('#slsb').onclick=e=>{const v=e.target.dataset.v;if(!v)return;SL.sub=v;S.slSub=v;save();$('#slsb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));draw()};

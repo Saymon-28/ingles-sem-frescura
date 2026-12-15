@@ -91,6 +91,19 @@ function storyPrompt({ level, pt }) {
   ].join('\n');
 }
 
+function storyPartPrompt({ level, pt }, part, parts, count) {
+  return [
+    'You write a long, slow-English listening story for a Brazilian Portuguese speaker. The story is told in several parts; you write ONE part.',
+    `CEFR level of the student: ${level}. Use short sentences (6-14 words), common words, a calm, friendly narrator voice. No lists, no markdown, no emojis.`,
+    'You receive JSON: {"topic": subject, "part": n, "parts": total, "previous": the last sentences already told (may be empty)}.',
+    `Write part ${part} of ${parts}: exactly ${count} new sentences that continue naturally from "previous" without repeating it. ` +
+      (part === 1 ? 'Start with a hook and an introduction of the subject. ' : '') +
+      (part === parts ? 'End with a practical tip and a warm closing sentence. ' : 'Do not close the story yet. ') +
+      'Teach useful real-life phrases and vocabulary about the subject, mixing explanations and examples.',
+    `Output ONLY valid JSON: {"title": string (short English title), "sentences": [{"en": string, "pt": string (natural Brazilian Portuguese translation)}] (${count} items), "words": [{"en": string, "pt": string}] (2 useful words from this part)}.`
+  ].join('\n');
+}
+
 function insightPrompt({ mood, adult, level, pt, name }) {
   return [
     'You are an English learning coach analyzing the activity data of a Brazilian Portuguese speaker using a practice app.',
@@ -196,10 +209,16 @@ export default {
       if (body.mode === 'story') {
         const topic = clip(body.topic, 80);
         if (!topic) return json({ error: 'sem tema' }, 400, cors);
-        const text = await llm(env, storyPrompt(opts), [{ role: 'user', content: JSON.stringify({ topic }) }], 1400);
+        const part = Math.max(0, Math.min(8, parseInt(body.part, 10) || 0));
+        const parts = Math.max(part, Math.min(8, parseInt(body.parts, 10) || 4));
+        const count = Math.max(10, Math.min(24, parseInt(body.count, 10) || 20));
+        const prev = clip(Array.isArray(body.previous) ? body.previous.slice(-4).join(' ') : '', 600);
+        const sysP = part ? storyPartPrompt(opts, part, parts, count) : storyPrompt(opts);
+        const userP = part ? { topic, part, parts, previous: prev } : { topic };
+        const text = await llm(env, sysP, [{ role: 'user', content: JSON.stringify(userP) }], part ? 3000 : 1400);
         const o = parseJSON(text);
         if (!o || !Array.isArray(o.sentences)) throw new Error('resposta inválida da IA');
-        const sents = o.sentences.slice(0, 10).map(x => ({ en: clip(x && x.en, 200), pt: clip(x && x.pt, 240) })).filter(x => x.en);
+        const sents = o.sentences.slice(0, part ? 26 : 10).map(x => ({ en: clip(x && x.en, 200), pt: clip(x && x.pt, 240) })).filter(x => x.en);
         if (sents.length < 3) throw new Error('história curta demais');
         const words = (Array.isArray(o.words) ? o.words : []).slice(0, 4).map(x => ({ en: clip(x && x.en, 40), pt: clip(x && x.pt, 60) })).filter(x => x.en);
         return json({ title: clip(o.title, 80), sentences: sents, words }, 200, cors);
