@@ -104,7 +104,7 @@ vocab:[['manager','gerente','MÉ-ni-djer','My manager is in the office.'],['clie
 blocks:[
 {k:'diag',title:'Nivelamento',min:45,teach:`<h2>Nivelamento</h2><p>Hoje é o dia do <b>nivelamento</b>: antes de ensinar, preciso ver onde você está de verdade. São perguntas de todas as habilidades, do A1 ao B1, e de todos os temas do curso. Depois, no <b>Perfil</b>, o botão <b>Montar aulas futuras</b> ajusta o curso ao seu resultado.</p><ul><li>Pode tocar em <b>Não sei</b> sempre que quiser. É útil para mim e não atrapalha.</li><li>Não consulte nada. Responda do jeito que sabe.</li><li>No final eu mostro o seu nível estimado em cada habilidade.</li></ul><p class="mut small">A fala usa o microfone (ou a digitação, se preferir).</p>`,ex:[
  DG(CE.fill('She ___ (work) in Belo Horizonte.','works','ps-3s'),'A1'),
- DG(CE.fill('___ you speak English?','Do','ps-q'),'A1'),
+ DG(CE.fill('___ you speak English?',['Do','Can'],'ps-q'),'A1'),
  DG(CE.fill('Yesterday I ___ (go) to the client.','went',undefined,'“Yesterday” indica passado. O verbo go é irregular: o passado é went, não “goed”.'),'A2'),
  DG(CE.fill('We ___ (be) in São Paulo last week.','were',undefined,'“Last week” indica passado. O passado de be é was (I, he, she, it) e were (we, you, they).'),'A2'),
  DG(CE.fill('___ she like coffee?','Does','ps-q'),'A1'),
@@ -117,7 +117,7 @@ blocks:[
  DG(CE.voc('delay','atraso'),'A1'),DG(CE.voc('schedule',['agenda','horario']),'A2'),DG(CE.voc('luggage','bagagem'),'A1'),DG(CE.voc('gate',['portao','portao de embarque']),'A1'),
  DG(CE.voc('deal',['negocio','acordo']),'A2'),DG(CE.voc('fleet','frota'),'A2'),DG(CE.voc('reservation','reserva'),'A1'),DG(CE.voc('customer','cliente'),'A1'),
  Object.assign(DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','Where does Tom work? (responda em português ou inglês)',/mining|mineraç|mineracao|mina\b|company|empresa/i,'He works for a mining company.'),'A2'),{}),
- DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','What does Tom do on Mondays?',/meeting|reuni/i,'He has a meeting with his team.'),'A2'),
+ DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','What does Tom do on Mondays?',/meet|reuni/i,'He has a meeting with his team.'),'A2'),
  DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','What happened to the flight?',/late|delay|atras/i,'It was late.'),'A2'),
  DG(CE.kw('Tom works for a mining company in Brazil. Every Monday he has a meeting with his team. Last week he travelled to Chile to meet a new client. The flight was late, but the meeting went well. Next month, he is going to present a new fleet management system.','What is Tom going to do next month?',/present|apresent|fleet|frota|system|sistema/i,'He is going to present a new fleet management system.'),'B1'),
  DG(CE.write('Escreva 3 frases sobre o seu trabalho (em inglês).',[],'I work in technology. I sell fleet management solutions. My clients are mining companies.',6),'A1'),
@@ -159,8 +159,8 @@ ${tbl(['Sujeito','Afirmativa','Contração','Negativa','Pergunta'],[['I','I <b>a
 <p><b>Exemplos traduzidos</b></p><ul><li>I am a project manager. → Eu sou gerente de projetos.</li><li>She is at the airport. → Ela está no aeroporto.</li><li>We are in a meeting. → Estamos em uma reunião.</li><li>They are not late. → Eles não estão atrasados.</li><li>Is the truck ready? → O caminhão está pronto?</li></ul>
 <p class="mut small">Erros comuns: “I am agree” ✗ → I agree ✓ · “I have 30 years” ✗ → I am 30 years old ✓.</p>`,ex:[
  CE.mc('I ___ a project manager.',['am','is','are'],'am','tobe-am'),
- CE.fill('She ___ at the airport.','is','tobe-is'),
- CE.fill('We ___ in a meeting.','are','tobe-are'),
+ CE.fill('She ___ at the airport. (agora)','is','tobe-is'),
+ CE.fill('We ___ in a meeting. (agora)','are','tobe-are'),
  CE.mc('The flights ___ late.',['is','are','am'],'are','tobe-are'),
  CE.mc('It ___ a good price.',['am','are','is'],'is','tobe-is'),
  CE.fill('Torne negativa: He is tired.',['He is not tired.',"He isn't tired."],'tobe-neg'),
@@ -286,7 +286,7 @@ ${tbl(['Sujeito','Negativa','Contração'],[['I / you / we / they','do not + ver
 ]};
 /* ---------- DIA 4: Do / Does, perguntas e respostas curtas — 90 min ---------- */
 LESSONS[4]={n:4,lv:'A1',rules:['ps-q','ps-q-3s','ps-short','ps-neg'],
-vocab:[['speak','falar','spik','Do you speak English?'],['use','usar','iuz','We use GPS.'],['need','precisar','nid','Do you need help?'],['want','querer','uónt','I want a new truck.'],['like','gostar','laik','Does he like the price?'],['know','saber; conhecer','nôu','Do you know the client?'],['understand','entender','an-der-STÉND','I understand the contract.'],['help','ajudar','rrélp','Can you help me?'],['ask','perguntar; pedir','ásk','I ask many questions.'],['answer','responder','ÉN-ser','She answers the phone.'],['how often','com que frequência','rráu Ó-fen','How often do you travel?'],['a lot','muito','a lót','He travels a lot.'],['together','juntos','tu-GUÉ-dher','We work together.'],['alone','sozinho','a-LÔUN','I work alone.']],
+vocab:[['speak','falar','spik','Do you speak English?'],['use','usar','iuz','We use GPS.'],['need','precisar','nid','Do you need help?'],['want','querer','uónt','I want a new truck.'],['like','gostar','laik','Does he like the price?'],['know','saber; conhecer','nôu','Do you know the client?'],['understand','entender','an-der-STÉND','I understand the contract.'],['help','ajudar','rrélp','Can you help me?'],['ask','perguntar; pedir','ésk','I ask many questions.'],['answer','responder','ÉN-ser','She answers the phone.'],['how often','com que frequência','rráu Ó-fen','How often do you travel?'],['a lot','muito','a lót','He travels a lot.'],['together','juntos','tu-GUÉ-dher','We work together.'],['alone','sozinho','a-LÔUN','I work alone.']],
 blocks:[
 {k:'gram',title:'Gramática: perguntas com do / does',min:15,teach:`<h2>Do / Does: perguntas</h2>
 <p><b>Em português:</b> no Present Simple, a pergunta começa com <b>Do</b> (I, you, we, they) ou <b>Does</b> (he, she, it), seguido do sujeito e do <b>verbo na forma base</b>.</p>
@@ -353,7 +353,7 @@ ${tbl(['','Perto','Longe'],[['Singular','<b>this</b> sensor','<b>that</b> sensor
  CE.mc('I am ___ engineer.',['a','an','the'],'an','art-a-an'),
  CE.mc('She is ___ manager.',['a','an','the'],'a','art-a-an'),
  CE.mc('We have a meeting. ___ meeting starts at nine.',['A','The','An'],'The','art-the'),
- CE.mc('I like ___ coffee.',['a','the','sem artigo'],'sem artigo','art-zero'),
+ CE.mc('I like ___ coffee. (em geral)',['a','the','sem artigo'],'sem artigo','art-zero'),
  CE.fill('Plural de company:','companies','art-plural'),
  CE.fill('Plural de box:','boxes','art-plural'),
  CE.mc('___ trucks over there are old.',['These','Those','This'],'Those','this-that'),
@@ -405,8 +405,8 @@ ${tbl(['Verbo','Estrutura','Exemplo'],[['to be','Wh + <b>is/are</b> + sujeito','
  CE.mc('___ do you work? — In Belo Horizonte.',['Where','Who','When'],'Where','wh-words'),
  CE.mc('___ is your manager? — Ana is my manager.',['Who','What','Where'],'Who','wh-words'),
  CE.mc('___ does the meeting start? — At nine.',['When','Where','Why'],'When','wh-words'),
- CE.fill('What ___ you do?','do','wh-form'),
- CE.fill('Where ___ she work?','does','wh-form'),
+ CE.fill('What ___ you do for a living?','do','wh-form'),
+ CE.fill('Where ___ she work? (presente)','does','wh-form'),
  CE.fill('Where ___ the gate?','is','wh-be'),
  CE.order(['where','does','he','work'],'Where does he work?','wh-form'),
  CE.mc('Qual frase está correta?',['Where she works?','Where does she work?','Where does she works?'],'Where does she work?','wh-form'),
@@ -526,6 +526,7 @@ function skillPct(sk,src){const o=(src||CS().skills)[sk];if(!o)return null;let n
 
 /* ---------- correção automática ---------- */
 function checkWrite(ex,t){
+  t=String(t||'').replace(/[’‘´`]/g,"'");   // teclado do iPhone usa apóstrofo curvo
   const words=t.trim().split(/\s+/).filter(Boolean);
   const errs=RULES.filter(r=>r[0] instanceof RegExp?r[0].test(t):r[0](t)).slice(0,3);
   const miss=(ex.need||[]).filter(n=>!n.rx.test(t));
@@ -533,13 +534,45 @@ function checkWrite(ex,t){
   const sc=100-errs.length*25-miss.length*25-(short?30:0)-(pt?70:0);
   return {pts:sc>=75?1:sc>=50?.5:0,score:sc,ans:ex.m,errs,miss,short,pt,fixed:errs.length?autoFix(t):''};
 }
+/* ---------- ordens alternativas válidas (adjuntos de tempo e orações) ---------- */
+const ADVT='(?:every (?:day|week|month|year|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|yesterday|today|tomorrow|tonight|now|(?:last|next|this) (?:week|month|year|quarter|night|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:\\w+) (?:days?|weeks?|months?|years?|hours?|minutes?) ago|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekends|mondays|fridays)|at night|at (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight)(?: o\'clock)?|at \\d{1,2}(?::\\d\\d)?(?: ?[ap]\\.?m\\.?)?|in (?:january|february|march|april|may|june|july|august|september|october|november|december|\\d{4})|in the (?:morning|afternoon|evening)|in (?:two|three|four|five|ten|\\d+) (?:days|weeks|months|years)|within (?:two|three|four|\\d+) (?:days|weeks|months)|by (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|noon))';
+const SUBJ0=/^(?:i|we|you|he|she|they|it|the|my|our|your|his|her|their|this|that|these|those|a|an|there)\b/i;
+const SUBORD=/^(?:if|although|though|when|while|because|unless|despite|by the time|provided that|at my last job|in my opinion)\b/i;
+function altOrders(ans){
+  const out=[];
+  const s=String(ans||'').trim();
+  if(!s||/\?\s*$/.test(s))return out;                       // perguntas: sem alternativas
+  const body=s.replace(/[.!]\s*$/,'');
+  // 1) oração/expressão inicial + vírgula  →  trocar as metades
+  const ci=body.indexOf(',');
+  if(ci>0){
+    const a=body.slice(0,ci).trim(),b=body.slice(ci+1).trim();
+    if(SUBORD.test(a)&&SUBJ0.test(b))out.push(b+' '+a);
+    if(new RegExp('^'+ADVT+'$','i').test(a)&&SUBJ0.test(b))out.push(b+' '+a);
+    return out;
+  }
+  // 2) adjunto de tempo no fim  →  no começo
+  const m=body.match(new RegExp('^(.+?)\\s+('+ADVT+')$','i'));
+  if(m&&!/\b(?:than|as|since|until|from|before|after|and|or|but|to|of|for|is|are|was|were|am|be|been)$/i.test(m[1])&&!/\b(?:at|on|in)\s+\w+$/i.test(m[1])&&!/\b(?:if|because|when|while|although|though|unless)\b/i.test(m[1]+' '+m[2])&&SUBJ0.test(m[1]))out.push(m[2]+' '+m[1]);
+  // 3) adjunto de tempo no começo  →  no fim
+  const m2=body.match(new RegExp('^('+ADVT+')\\s+(.+)$','i'));
+  if(m2&&SUBJ0.test(m2[2]))out.push(m2[2]+' '+m2[1]);
+  // 4) oração subordinada no fim  →  no começo
+  const m3=body.match(/^(.+?)\s+(if|because|when|while|although|though|unless)\s+(.+)$/i);
+  if(m3&&m3[1].split(/\s+/).length>=2&&m3[3].split(/\s+/).length>=2&&SUBJ0.test(m3[1])&&!/^(?:can|could|will|would|do|does|did|is|are|was|were)\b/i.test(m3[1]))out.push(m3[2]+' '+m3[3]+' '+m3[1]);
+  // 5) "Please find attached the X" / "Attached is the X"
+  let r;
+  if((r=body.match(/^please find attached (.+)$/i)))out.push('please find '+r[1]+' attached');
+  if((r=body.match(/^attached is (.+)$/i)))out.push(r[1]+' is attached');
+  return out;
+}
 function gradeEx(ex,inp){
   const A=ex.a||[];
   switch(ex.t){
    case 'mc':case 'lq':return {pts:inp===ex.a?1:0,ans:ex.a};
    case 'fill':{const full=ex.q.includes('___')?ex.a.map(w=>ex.q.replace('___',w)):[];const ok=ex.a.concat(full).some(a=>exactEq(a,inp));return {pts:ok?1:0,ans:full[0]||ex.a[0]}}
-   case 'order':return {pts:A.some(a=>exactEq(a,inp))?1:0,ans:A[0]};
-   case 'tr':{const r=evalAns([inp],A);return {pts:r.score>=.9?1:r.score>=.65?.5:0,ans:A[0],res:r}}
+   case 'order':{const AA=A.concat(...A.map(altOrders));return {pts:AA.some(a=>exactEq(a,inp))?1:0,ans:A[0]}}
+   case 'tr':{const r=evalAns([inp],A.concat(...A.map(altOrders)));return {pts:r.score>=.9?1:r.score>=.65?.5:0,ans:A[0],res:r}}
    case 'voc':return {pts:A.some(a=>ptEq(a,inp))?1:0,ans:A[0]};
    case 'vocr':return {pts:A.some(a=>exactEq(a,inp)||ptEq(a,inp))?1:0,ans:A[0]};
    case 'listen':{const r=evalAns([inp],A);return {pts:r.score>=.9?1:r.score>=.7?.5:0,ans:A[0],res:r}}
