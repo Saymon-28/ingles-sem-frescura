@@ -53,16 +53,4 @@ function upBind(){
 }
 function upRedraw(){const c=$('#upcard');if(!c)return;c.outerHTML=upCardHtml();upBind()}
 setInterval(()=>{if(upCfg().run&&$('#upcard'))upRedraw()},30000);
-const _hoje4=hoje;
-hoje=function(){_hoje4();
-  if(!S.onboarded)return;
-  const anchor=$('#gwk')||$('#gcurso');if(!anchor)return;
-  anchor.insertAdjacentHTML('afterend',upCardHtml());upBind();
-};
-const _resumo=resumoSemana;
-resumoSemana=function(){_resumo();
-  const secs=[...document.querySelectorAll('.sec')],t=secs.find(x=>/Acerto no curso/.test(x.textContent));if(!t)return;
-  const days=weekDates().filter(d=>upMin(d)>0).length;
-  t.insertAdjacentHTML('beforebegin',`<div class="sec">Uptime na semana</div><div class="card2"><b style="font-size:22px">${upWeek()} min</b> <span class="mut small">em ${days} ${days===1?'dia':'dias'} · meta ${UP_GOAL*6} min</span></div>`);
-};
-ACH.push({id:'up30',ic:'⏱',t:'Dia completo de 2 horas',d:'90 min no app e 30 min na Uptime no mesmo dia.',ok:()=>upMin()>=UP_GOAL&&minsCredit()>=90});
+/* (v45) Uptime removida do app: sem cartão na Início, sem linha no resumo semanal e sem conquista. */

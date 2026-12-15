@@ -1044,6 +1044,17 @@ function courseHomeCard(){
    <div class="bar"><i style="width:${Math.min(100,cr/90*100)}%"></i></div>
    <div class="mut small" style="margin-top:6px">${cr}/90 min de aula hoje · ${due} ${due===1?'item':'itens'} para revisar</div></button>`;
 }
+function dayListHtml(n){
+  const L=LESSONS[n],c=CS();if(!L)return '';
+  const rows=L.blocks.map(b=>{
+    const done=!!(c.blocks&&c.blocks[n+'.'+b.k]);
+    const started=!done&&(b.ex||[]).some(e=>c.done[e.id]!==undefined);
+    const nm=(typeof BLK!=='undefined'&&BLK[b.k])?BLK[b.k]:['•',b.k];
+    return {done,started,ic:nm[0],name:nm[1],min:b.min};
+  });
+  const i=rows.findIndex(r=>!r.done);if(i>=0)rows[i].next=true;
+  return '<div class="dl45">'+rows.map(r=>`<div class="dl45r ${r.done?'done':r.next?'next':''}"><span class="dl45i">${r.done?'✅':r.next?'▶':r.started?'◐':'○'}</span><span class="dl45n">${r.ic} ${esc(r.name)}</span><span class="dl45m">${r.min} min</span></div>`).join('')+'</div>';
+}
 function curso(){
   const c=CS(),n=nextDay(),due=srsDue().length,cr=minsCredit(),L=n&&LESSONS[n];
   const weeks=[];for(let w=1;w<=9;w++){const from=(w-1)*7+1,to=Math.min(w*7,DAYS);const rows=[];for(let i=from;i<=to;i++)rows.push(i);weeks.push({w,rows,from,to})}
@@ -1052,7 +1063,7 @@ function curso(){
   shell(`<div class="top"><h2>Curso</h2><span class="chip">${doneDays()}/${DAYS}</span></div>
   <div class="card2"><div class="ringrow">${ring(doneDays()/DAYS,doneDays()+'/'+DAYS)}<div><b>Programa de 60 dias</b><div class="mut small">90 minutos por dia · segunda a sábado (domingo é descanso) · a cada 6 aulas, o 7º dia é revisão das 6 anteriores</div><div class="mut small" style="margin-top:4px">Para avançar: 80% no teste de cada aula. ${pace}</div></div></div></div>
   ${isSunday()?`<div class="card2" style="border-color:var(--acc2)"><b>😴 Hoje é domingo: descanso</b><div class="mut small" style="margin-top:4px">${canStudyToday()?'Você escolheu estudar hoje. Tudo certo, mas descanse também.':'Seu plano é de segunda a sábado. Volte segunda-feira. Sua sequência de dias não é quebrada.'}</div></div>`:''}
-  ${L?`<div class="card2"><div class="prompt" style="margin:0">Próxima aula</div><h3 style="margin:4px 0">Dia ${n} · ${esc(PLAN_T[n-1])}</h3><div class="mut small">${dayMin(L)} min · ${L.blocks.length} partes</div><button class="btn" id="go" style="margin-top:10px">${hasProgress(n)?'Continuar o Dia '+n:'Começar o Dia '+n}</button></div>`:''}
+  ${L?`<div class="card2"><div class="prompt" style="margin:0">Próxima aula</div><h3 style="margin:4px 0">Dia ${n} · ${esc(PLAN_T[n-1])}</h3><div class="mut small">${dayMin(L)} min · ${L.blocks.length} partes</div>${dayListHtml(n)}<button class="btn" id="go" style="margin-top:10px">${hasProgress(n)?'Continuar o Dia '+n:'Começar o Dia '+n}</button></div>`:''}
   <div class="row" style="margin-bottom:12px"><button class="btn sec2" id="rv">🔁 Revisão espaçada<small>${due} ${due===1?'item':'itens'} hoje</small></button><button class="btn sec2" id="pn">📊 Painel de evolução<small>notas e níveis</small></button></div>
   <div class="card2" style="padding:12px 14px"><b>Hoje</b><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,cr/90*100)}%"></i></div><div class="mut small" style="margin-top:4px">${cr}/90 min de aula concluídos · ${minsActive()} min de estudo ativo</div></div>
   ${weeks.map(({w,rows,from,to})=>`<div class="sec">${esc(WEEKT[w])}</div><div class="mut small" style="margin:-4px 0 6px">${dLabel(studyDate(from))} a ${dLabel(studyDate(to))}</div><div class="card2" style="padding:4px 14px">${rows.map(i=>{const s=lessonState(i),st=c.lessons[i];

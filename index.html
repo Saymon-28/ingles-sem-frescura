@@ -359,6 +359,7 @@ details.cd summary{cursor:pointer;font-weight:700}
 .pfv b{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.orb .r1,.orb .r2,.orb .cr,.mas,.hdr:after,.tabs .core.on i,.typing span,.mic.on,.micb.on,.shake{animation:none}.ach{animation:none}.kw{transition:none}}
 
+.dl45{margin:10px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035)}.dl45r{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}.dl45i{width:18px;text-align:center;flex:none}.dl45n{flex:1}.dl45m{color:var(--mut);font-size:12px}.dl45r.done{opacity:.6}.dl45r.next .dl45n{font-weight:800;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -910,7 +911,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v44';
+const APP_VER='v45';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -1769,7 +1770,7 @@ function perfil(){
       toast(r.ok?'Conexão OK ✅':'Falhou: '+(j.error||r.status));
     }catch(e){toast('Falhou: '+e.message)}
   };
-  $('#reset').onclick=()=>{if(confirm('Apagar todo o progresso e recomeçar do zero? Servidor de IA, link da Uptime e lembrete são mantidos.')){const keep={api:S.api,theme:S.theme,voice:S.voice,voiceName:S.voiceName,rem:S.rem,up:S.up&&{url:S.up.url,days:{},run:null}};localStorage.removeItem(KEY);idbSet(null);load();Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)S[k]=keep[k]});save();applyTheme();toast('Tudo zerado. Servidor de IA, link da Uptime e lembrete foram mantidos.');hoje()}};
+  $('#reset').onclick=()=>{if(confirm('Apagar todo o progresso e recomeçar do zero? Servidor de IA e lembrete são mantidos.')){const keep={api:S.api,theme:S.theme,voice:S.voice,voiceName:S.voiceName,rem:S.rem,up:S.up&&{url:S.up.url,days:{},run:null}};localStorage.removeItem(KEY);idbSet(null);load();Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)S[k]=keep[k]});save();applyTheme();toast('Tudo zerado. Servidor de IA, link da Uptime e lembrete foram mantidos.');hoje()}};
 }
 
 /* ============================================================
@@ -2069,19 +2070,19 @@ async function forceUpdate(){
   location.href=location.pathname+'?v='+Date.now();
 }
 </script>
-<script src="curso.js?v=44"></script>
-<script src="curso2.js?v=44"></script>
-<script src="curso3.js?v=44"></script>
-<script src="curso4.js?v=44"></script>
-<script src="curso5.js?v=44"></script>
-<script src="extras.js?v=44"></script>
-<script src="extras2.js?v=44"></script>
-<script src="extras3.js?v=44"></script>
-<script src="extras4.js?v=44"></script>
-<script src="extras5.js?v=44"></script>
-<script src="extras6.js?v=44"></script>
-<script src="extras7.js?v=44"></script>
-<script src="extras8.js?v=44"></script>
+<script src="curso.js?v=45"></script>
+<script src="curso2.js?v=45"></script>
+<script src="curso3.js?v=45"></script>
+<script src="curso4.js?v=45"></script>
+<script src="curso5.js?v=45"></script>
+<script src="extras.js?v=45"></script>
+<script src="extras2.js?v=45"></script>
+<script src="extras3.js?v=45"></script>
+<script src="extras4.js?v=45"></script>
+<script src="extras5.js?v=45"></script>
+<script src="extras6.js?v=45"></script>
+<script src="extras7.js?v=45"></script>
+<script src="extras8.js?v=45"></script>
 
 </body>
 </html>

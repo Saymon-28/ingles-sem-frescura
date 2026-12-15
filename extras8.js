@@ -84,11 +84,6 @@ function steps(){
   // 3 · conversa
   const cv=(S.daily&&S.daily.convos)||0;
   out.push({id:'conv',done:cv>=1,t:'Conversa',s:cv>=1?'Você já conversou hoje':'Fale 1 conversa: pergunto, você responde e eu corrijo',cta:'Começar a conversa',go:cv>=1?null:()=>rcStart()});
-  // 4 · Uptime
-  if(typeof upMin==='function'){
-    const um=upMin(),goal=(typeof UP_GOAL!=='undefined'?UP_GOAL:30);
-    out.push({id:'up',done:um>=goal,t:'Uptime',s:um>=goal?um+' min estudados hoje':(um?um+'/'+goal+' min':goal+' min na plataforma Uptime')+' · controle logo abaixo',cta:null,go:null,scroll:'#upcard'});
-  }
   return out;
 }
 function homeHtml(list,nextId){
@@ -127,9 +122,7 @@ function reorg(){
   });
   const cta=document.querySelector('#cta8');
   if(cta&&nextStep)cta.onclick=()=>nextStep.go();
-  // Uptime logo abaixo da lista
-  const up=document.querySelector('#upcard'),todo=document.querySelector('.todo8');
-  if(up&&todo)todo.insertAdjacentElement('afterend',up);
+  const up=null,todo=document.querySelector('.todo8');
   // progresso: curso + semana
   const wk=document.querySelector('#gwk');
   anchor.className='card2 msn';
