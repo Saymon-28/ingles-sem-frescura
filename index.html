@@ -889,15 +889,17 @@ function compare(target,said){
   const n=tp.length,m=up.length;
   const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=eq(tp[i-1].p,up[j-1])?dp[i-1][j-1]+1:Math.max(dp[i-1][j],dp[i][j-1]);
-  const got=new Array(T.length).fill(0),need=T.map(t=>t.p.length);
+  const got=new Array(T.length).fill(0),need=T.map(t=>t.p.length),usedU=new Array(m).fill(false);
   let i=n,j=m;
   while(i>0&&j>0){
-    if(eq(tp[i-1].p,up[j-1])&&dp[i][j]===dp[i-1][j-1]+1){got[tp[i-1].i]++;i--;j--}
+    if(eq(tp[i-1].p,up[j-1])&&dp[i][j]===dp[i-1][j-1]+1){got[tp[i-1].i]++;usedU[j-1]=true;i--;j--}
     else if(dp[i-1][j]>=dp[i][j-1])i--;else j--;
   }
   const lcs=dp[n][m],extra=Math.max(0,m-lcs);
   const score=n?Math.max(0,lcs/n-Math.min(.2,extra*.05)):0;
-  return {score,words:T.map((t,k)=>({w:t.w,ok:got[k]===need[k]}))};
+  // palavras do USUÁRIO, na ordem em que ele escreveu (para o passo "Você escreveu")
+  let fp=0;const uw=U.map(u=>{let ok=true;u.p.forEach(()=>{if(!usedU[fp])ok=false;fp++});return {w:u.w,ok}});
+  return {score,words:T.map((t,k)=>({w:t.w,ok:got[k]===need[k]})),uw};
 }
 function evalAns(alts,answers){
   let best=null;
@@ -911,7 +913,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v45';
+const APP_VER='v46';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -2070,19 +2072,19 @@ async function forceUpdate(){
   location.href=location.pathname+'?v='+Date.now();
 }
 </script>
-<script src="curso.js?v=45"></script>
-<script src="curso2.js?v=45"></script>
-<script src="curso3.js?v=45"></script>
-<script src="curso4.js?v=45"></script>
-<script src="curso5.js?v=45"></script>
-<script src="extras.js?v=45"></script>
-<script src="extras2.js?v=45"></script>
-<script src="extras3.js?v=45"></script>
-<script src="extras4.js?v=45"></script>
-<script src="extras5.js?v=45"></script>
-<script src="extras6.js?v=45"></script>
-<script src="extras7.js?v=45"></script>
-<script src="extras8.js?v=45"></script>
+<script src="curso.js?v=46"></script>
+<script src="curso2.js?v=46"></script>
+<script src="curso3.js?v=46"></script>
+<script src="curso4.js?v=46"></script>
+<script src="curso5.js?v=46"></script>
+<script src="extras.js?v=46"></script>
+<script src="extras2.js?v=46"></script>
+<script src="extras3.js?v=46"></script>
+<script src="extras4.js?v=46"></script>
+<script src="extras5.js?v=46"></script>
+<script src="extras6.js?v=46"></script>
+<script src="extras7.js?v=46"></script>
+<script src="extras8.js?v=46"></script>
 
 </body>
 </html>

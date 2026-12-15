@@ -613,7 +613,7 @@ function corrCard(ex,inp,g){
   else if(ex.t==='match')you='Algumas combinações erradas';
   else if(ex.t==='speak')you=g.res?wordsHtml(g.res):esc((inp&&inp[0])||'(sem áudio)');
   else if(!inp||!String(inp).trim())you='<span class="mut">(em branco)</span>';
-  else you=(typed&&diff&&g.ans)?wordsHtml(compare(g.ans,inp)):esc(inp);
+  else you=(typed&&diff&&g.ans)?(r=>wordsHtml({words:r.uw&&r.uw.length?r.uw:r.words}))(compare(g.ans,inp)):esc(inp);
   let why=whyAuto(ex,g,R);
   if(ex.t==='write'){
     const parts=(g.errs||[]).map(e=>e[2]).concat((g.miss||[]).map(n=>n.tip)).concat(g.short?['A resposta ficou curta para o que foi pedido.']:[]).concat(g.pt?['Escreva em inglês.']:[]);
