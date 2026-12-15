@@ -1,377 +1,414 @@
-/* HISTÓRIAS LENTAS — parte 2 (níveis mais altos). Mesmo formato de stories.js */
-Object.assign(FULLS,{
-hotel:{title:'Checking In to a Hotel',tier:1,ch:['Arriving','Checking in','Your room','Asking for help','Hotel services','Checking out'],s:[
-['It is late afternoon, and you arrive at a hotel.','É fim de tarde, e você chega a um hotel.'],
-['The lobby is bright and quiet.','O saguão é claro e silencioso.'],
-['A man at the front desk smiles at you.','Um homem na recepção sorri para você.'],
-['He says: Good evening. Welcome to the hotel.','Ele diz: Boa noite. Bem-vindo ao hotel.'],
-['You walk to the desk with your bag.','Você caminha até a recepção com a sua mala.'],
-['Say hello and say: I have a reservation.','Diga olá e diga: Eu tenho uma reserva.'],
-['The receptionist asks: What is the name, please?','O recepcionista pergunta: Qual é o nome, por favor?'],
-['You say your name slowly and clearly.','Você diz o seu nome devagar e com clareza.'],
-['If it is difficult, you can spell it.','Se for difícil, você pode soletrar.'],
-['He types on the computer for a moment.','Ele digita no computador por um momento.'],
-['Then he says: Yes, I found it.','Então ele diz: Sim, encontrei.'],
-['You have a room for three nights.','Você tem um quarto para três noites.'],
-['That is correct, you answer.','Isso mesmo, você responde.'],
-['The first step is done.','O primeiro passo está feito.'],
-['Next, the receptionist asks for your passport.','Em seguida, o recepcionista pede o seu passaporte.'],
-['He makes a copy and gives it back.','Ele faz uma cópia e devolve.'],
-['He also asks for a credit card.','Ele também pede um cartão de crédito.'],
-['This is for extra costs, like room service.','Isso é para custos extras, como serviço de quarto.'],
-['Then he asks: Would you like a king bed or two single beds?','Depois ele pergunta: Você prefere uma cama king ou duas de solteiro?'],
-['You can say: One king bed is fine.','Você pode dizer: Uma cama king está bom.'],
-['He asks: Do you want a quiet room?','Ele pergunta: Você quer um quarto silencioso?'],
-['You say: Yes, please. Away from the street.','Você diz: Sim, por favor. Longe da rua.'],
-['He prints a form, and you sign it.','Ele imprime um formulário, e você assina.'],
-['Check-in time is usually three o’clock.','O horário de check-in costuma ser às três horas.'],
-['Check-out time is usually eleven o’clock.','O horário de check-out costuma ser às onze.'],
-['He tells you the breakfast time.','Ele informa o horário do café da manhã.'],
-['Breakfast is from six to ten, on the second floor.','O café da manhã é das seis às dez, no segundo andar.'],
-['Then he gives you a key card.','Depois ele entrega um cartão-chave.'],
-['Your room number is four-twelve.','O número do seu quarto é quatro-doze.'],
-['The elevator is on your right.','O elevador fica à sua direita.'],
-['You take the elevator to the fourth floor.','Você pega o elevador até o quarto andar.'],
-['You walk down the hall and find your door.','Você anda pelo corredor e encontra a sua porta.'],
-['You touch the card to the lock.','Você encosta o cartão na fechadura.'],
-['A green light shines, and the door opens.','Uma luz verde acende, e a porta abre.'],
-['The room is clean and comfortable.','O quarto é limpo e confortável.'],
-['There is a big bed, a desk, and a small TV.','Há uma cama grande, uma mesa e uma TV pequena.'],
-['You open the curtains and see the city.','Você abre as cortinas e vê a cidade.'],
-['The bathroom has towels, soap, and shampoo.','O banheiro tem toalhas, sabonete e xampu.'],
-['You look for the wi-fi password.','Você procura a senha do wi-fi.'],
-['It is on a small card near the phone.','Está em um cartãozinho perto do telefone.'],
-['You connect your phone and send a message home.','Você conecta o celular e manda uma mensagem para casa.'],
-['The air conditioning is a little cold.','O ar-condicionado está um pouco frio.'],
-['You find the controls on the wall.','Você acha os controles na parede.'],
-['You set the temperature to seventy-two degrees.','Você ajusta a temperatura para setenta e dois graus.'],
-['That is about twenty-two degrees Celsius.','Isso dá cerca de vinte e dois graus Celsius.'],
-['Now the room feels perfect.','Agora o quarto está perfeito.'],
-['Sometimes something is not right.','Às vezes algo não está certo.'],
-['Call the front desk by pressing zero.','Ligue para a recepção apertando zero.'],
-['Say: Hello, this is room four-twelve.','Diga: Olá, aqui é o quarto quatro-doze.'],
-['Then explain the problem in a simple way.','Depois explique o problema de forma simples.'],
-['You can say: The air conditioning is not working.','Você pode dizer: O ar-condicionado não está funcionando.'],
-['Or: There are no towels in the bathroom.','Ou: Não há toalhas no banheiro.'],
-['Or: The TV does not turn on.','Ou: A TV não liga.'],
-['Always add: Could you help me, please?','Sempre acrescente: Você poderia me ajudar, por favor?'],
-['The receptionist will say: Of course. I’ll send someone right away.','O recepcionista vai dizer: Claro. Vou mandar alguém agora mesmo.'],
-['Ten minutes later, someone knocks on the door.','Dez minutos depois, alguém bate à porta.'],
-['You say: Come in, please.','Você diz: Entre, por favor.'],
-['The worker fixes the problem quickly.','O funcionário resolve o problema rápido.'],
-['You say: Thank you very much for your help.','Você diz: Muito obrigado pela ajuda.'],
-['If the room is not good, you can ask for another one.','Se o quarto não for bom, você pode pedir outro.'],
-['Say: Could I change rooms, please?','Diga: Posso trocar de quarto, por favor?'],
-['Hotels want you to be happy.','Hotéis querem que você fique satisfeito.'],
-['A polite request almost always works.','Um pedido educado quase sempre funciona.'],
-['Hotels have many services.','Hotéis têm muitos serviços.'],
-['You can ask for an extra pillow or blanket.','Você pode pedir um travesseiro ou cobertor extra.'],
-['You can ask for a wake-up call.','Você pode pedir uma chamada para acordar.'],
-['Say: Could I have a wake-up call at six thirty?','Diga: Poderia pedir uma chamada para acordar às seis e meia?'],
-['You can also ask for a taxi.','Você também pode pedir um táxi.'],
-['The front desk can call a taxi for you.','A recepção pode chamar um táxi para você.'],
-['Ask: How much is a taxi to the airport?','Pergunte: Quanto custa um táxi até o aeroporto?'],
-['There may be a gym, a pool, or a laundry service.','Pode haver academia, piscina ou serviço de lavanderia.'],
-['Ask: Is there a laundry service in the hotel?','Pergunte: Há serviço de lavanderia no hotel?'],
-['Many hotels have a small restaurant too.','Muitos hotéis também têm um pequeno restaurante.'],
-['You can ask for room service.','Você pode pedir serviço de quarto.'],
-['Say: I would like a sandwich and a coffee, please.','Diga: Eu gostaria de um sanduíche e um café, por favor.'],
-['It arrives on a tray, with a napkin.','Chega em uma bandeja, com um guardanapo.'],
-['You enjoy your dinner and relax.','Você aproveita o jantar e relaxa.'],
-['The days go by quickly.','Os dias passam rápido.'],
-['It is already the last morning.','Já é a última manhã.'],
-['You pack your bag and check the room.','Você arruma a mala e confere o quarto.'],
-['Look under the bed and in the drawers.','Olhe embaixo da cama e nas gavetas.'],
-['Do not forget your charger.','Não esqueça o carregador.'],
-['Then you go down to the lobby.','Depois você desce ao saguão.'],
-['Say: Hello, I’d like to check out.','Diga: Olá, eu gostaria de fazer o check-out.'],
-['Give your key card to the receptionist.','Entregue o cartão-chave ao recepcionista.'],
-['He prints the bill and gives it to you.','Ele imprime a conta e entrega a você.'],
-['Read it carefully before you pay.','Leia com atenção antes de pagar.'],
-['If you see a mistake, say: I think there is a mistake here.','Se vir um erro, diga: Acho que há um erro aqui.'],
-['Then pay with your credit card.','Depois pague com o cartão de crédito.'],
-['Ask for a receipt, especially for work trips.','Peça um recibo, principalmente em viagens de trabalho.'],
-['You can leave your bag at the front desk if your flight is late.','Você pode deixar a mala na recepção se o seu voo for mais tarde.'],
-['Say: Could you keep my bag until this afternoon?','Diga: Poderia guardar a minha mala até esta tarde?'],
-['The receptionist says: Of course, sir.','O recepcionista diz: Claro, senhor.'],
-['Say thank you and wish them a good day.','Agradeça e deseje um bom dia.'],
-['You walk out with a smile.','Você sai sorrindo.'],
-['You are now ready to use a hotel anywhere in the world.','Agora você está pronto para usar um hotel em qualquer lugar do mundo.']
-],words:[['reservation','reserva'],['front desk','recepção'],['check out','fazer o check-out']]},
-/* ---------------------------------------------------------- */
-jobint:{title:'The Job Interview',tier:2,ch:['Before the interview','The first minutes','Talking about your experience','Strengths and challenges','Your questions','After the interview'],s:[
-['A job interview is a big moment.','Uma entrevista de emprego é um grande momento.'],
-['Good preparation makes you feel confident.','Uma boa preparação faz você se sentir confiante.'],
-['First, read the job description carefully.','Primeiro, leia a descrição da vaga com atenção.'],
-['Look for the skills the company wants.','Procure as habilidades que a empresa quer.'],
-['Then study the company.','Depois estude a empresa.'],
-['Learn what it does and who its customers are.','Descubra o que ela faz e quem são os seus clientes.'],
-['Prepare short stories about your work.','Prepare histórias curtas sobre o seu trabalho.'],
-['Each story should show a skill.','Cada história deve mostrar uma habilidade.'],
-['Practice your answers out loud.','Pratique as respostas em voz alta.'],
-['Choose your clothes the night before.','Escolha a roupa na noite anterior.'],
-['Dress a little more formally than the team.','Vista-se um pouco mais formalmente do que a equipe.'],
-['Plan your trip, and arrive ten minutes early.','Planeje o trajeto e chegue dez minutos antes.'],
-['Bring copies of your resume.','Leve cópias do seu currículo.'],
-['Take a deep breath and walk in.','Respire fundo e entre.'],
-['The interviewer greets you: Hello, thank you for coming.','O entrevistador cumprimenta: Olá, obrigado por vir.'],
-['Shake hands and say: Thank you for having me.','Aperte a mão e diga: Obrigado por me receber.'],
-['Sit down when you are invited.','Sente-se quando for convidado.'],
-['Keep your back straight and your hands calm.','Mantenha as costas retas e as mãos calmas.'],
-['The first question is often: Tell me about yourself.','A primeira pergunta costuma ser: Fale sobre você.'],
-['Do not tell your whole life story.','Não conte a história de toda a sua vida.'],
-['Give a short summary of your career.','Dê um breve resumo da sua carreira.'],
-['You can say: I’m an operations manager with eight years of experience.','Você pode dizer: Sou gerente de operações com oito anos de experiência.'],
-['I have worked with transportation and vehicle data.','Trabalhei com transporte e dados de veículos.'],
-['Now I’m looking for a new challenge.','Agora procuro um novo desafio.'],
-['This answer takes about one minute.','Essa resposta leva cerca de um minuto.'],
-['The interviewer nods and takes notes.','O entrevistador acena e anota.'],
-['Then he asks: Why do you want to work here?','Então ele pergunta: Por que você quer trabalhar aqui?'],
-['Here, your research will help.','Aqui, a sua pesquisa vai ajudar.'],
-['Say: I admire your products, and I like your focus on safety.','Diga: Admiro os seus produtos e gosto do foco em segurança.'],
-['Be specific, and be honest.','Seja específico e honesto.'],
-['The next topic is your experience.','O próximo assunto é a sua experiência.'],
-['The interviewer says: Tell me about your last job.','O entrevistador diz: Fale sobre o seu último emprego.'],
-['Explain what you did, in simple steps.','Explique o que você fazia, em passos simples.'],
-['I managed a team of twelve people.','Eu gerenciava uma equipe de doze pessoas.'],
-['I was responsible for the daily reports.','Eu era responsável pelos relatórios diários.'],
-['We reduced fuel costs by ten percent.','Reduzimos os custos de combustível em dez por cento.'],
-['Numbers make your answer stronger.','Números deixam a sua resposta mais forte.'],
-['Another common question is: Describe a difficult situation.','Outra pergunta comum é: Descreva uma situação difícil.'],
-['Use a simple structure with four parts.','Use uma estrutura simples de quatro partes.'],
-['First, describe the situation.','Primeiro, descreva a situação.'],
-['Second, explain your task.','Segundo, explique a sua tarefa.'],
-['Third, say what action you took.','Terceiro, diga qual ação você tomou.'],
-['Finally, share the result.','Por fim, compartilhe o resultado.'],
-['For example: A client was very unhappy with a delay.','Por exemplo: Um cliente estava muito insatisfeito com um atraso.'],
-['I called him the same day and found a solution.','Liguei para ele no mesmo dia e encontrei uma solução.'],
-['In the end, he stayed with the company.','No fim, ele continuou com a empresa.'],
-['The interviewer smiles. That was a strong answer.','O entrevistador sorri. Foi uma resposta forte.'],
-['Next come the questions about strengths.','Em seguida vêm as perguntas sobre pontos fortes.'],
-['The interviewer asks: What are your strengths?','O entrevistador pergunta: Quais são os seus pontos fortes?'],
-['Choose two or three, and give an example for each.','Escolha dois ou três e dê um exemplo para cada.'],
-['I’m organized, and I solve problems quickly.','Sou organizado e resolvo problemas rápido.'],
-['I also communicate clearly with different teams.','Também me comunico com clareza com equipes diferentes.'],
-['Then he asks: What is your biggest weakness?','Depois ele pergunta: Qual é a sua maior fraqueza?'],
-['Be honest, but choose a real, small weakness.','Seja honesto, mas escolha uma fraqueza real e pequena.'],
-['Then explain how you are improving.','Depois explique como está melhorando.'],
-['I sometimes take on too much work.','Às vezes assumo trabalho demais.'],
-['Now I make a weekly plan, and I ask for help.','Agora faço um plano semanal e peço ajuda.'],
-['This shows that you know yourself.','Isso mostra que você se conhece.'],
-['He may also ask: Where do you see yourself in five years?','Ele também pode perguntar: Onde você se vê em cinco anos?'],
-['Say that you want to grow with the company.','Diga que quer crescer com a empresa.'],
-['I would like to lead a larger team.','Eu gostaria de liderar uma equipe maior.'],
-['Do not say that you plan to leave soon.','Não diga que planeja sair logo.'],
-['Another question may be about salary.','Outra pergunta pode ser sobre salário.'],
-['Say: I’m open to discussing it, based on the responsibilities.','Diga: Estou aberto a conversar, de acordo com as responsabilidades.'],
-['You can also give a range, if you are ready.','Você também pode dar uma faixa, se estiver preparado.'],
-['Near the end, the interviewer asks: Do you have any questions for us?','Perto do fim, o entrevistador pergunta: Você tem alguma pergunta para nós?'],
-['Always say yes.','Sempre diga que sim.'],
-['Good questions show interest.','Boas perguntas mostram interesse.'],
-['Ask: What does a typical day look like in this role?','Pergunte: Como é um dia típico nesta função?'],
-['Ask: How big is the team?','Pergunte: Qual o tamanho da equipe?'],
-['Ask: What are the biggest challenges for this position?','Pergunte: Quais são os maiores desafios para esta posição?'],
-['Ask: What are the next steps in the process?','Pergunte: Quais são os próximos passos do processo?'],
-['Do not ask about vacation days in a first interview.','Não pergunte sobre dias de férias em uma primeira entrevista.'],
-['Listen carefully to every answer.','Ouça cada resposta com atenção.'],
-['Take a small note if you need to.','Faça uma pequena anotação, se precisar.'],
-['The interviewer looks at the clock.','O entrevistador olha para o relógio.'],
-['The interview is almost over.','A entrevista está quase no fim.'],
-['Stand up, smile, and shake hands again.','Levante-se, sorria e aperte a mão de novo.'],
-['Say: Thank you for your time. I enjoyed our conversation.','Diga: Obrigado pelo seu tempo. Gostei da nossa conversa.'],
-['Say: I’m very interested in this position.','Diga: Estou muito interessado nesta posição.'],
-['Then walk out calmly.','Depois saia com calma.'],
-['That same day, send a thank-you email.','No mesmo dia, envie um e-mail de agradecimento.'],
-['Write: Dear Mr. Smith, thank you for meeting with me today.','Escreva: Prezado Sr. Smith, obrigado por se reunir comigo hoje.'],
-['Mention one thing you liked about the conversation.','Mencione algo de que você gostou na conversa.'],
-['Say again that you are excited about the role.','Diga de novo que está animado com a função.'],
-['Keep the message short and polite.','Mantenha a mensagem curta e educada.'],
-['Then wait for an answer.','Depois espere uma resposta.'],
-['If one week passes, send a friendly follow-up.','Se passar uma semana, envie um acompanhamento gentil.'],
-['Whatever happens, you learned something.','Aconteça o que acontecer, você aprendeu algo.'],
-['Every interview makes the next one easier.','Cada entrevista facilita a próxima.'],
-['You are ready. Believe in your preparation.','Você está pronto. Acredite na sua preparação.']
-],words:[['resume','currículo'],['strength','ponto forte'],['follow-up','acompanhamento']]},
-/* ---------------------------------------------------------- */
-fleet:{title:'Managing a Fleet with Data',tier:3,ch:['What fleet management is','Reading telemetry','Alerts and safety','Maintenance and costs','Talking to customers','Making a report'],s:[
-['Today we talk about fleet management.','Hoje falamos sobre gestão de frotas.'],
-['A fleet is a group of vehicles that belong to one company.','Uma frota é um grupo de veículos que pertencem a uma empresa.'],
-['It may include trucks, vans, buses, or cars.','Pode incluir caminhões, vans, ônibus ou carros.'],
-['A fleet manager makes sure all of them work well.','Um gestor de frotas garante que todos funcionem bem.'],
-['The goal is to deliver goods safely and on time.','O objetivo é entregar mercadorias com segurança e no prazo.'],
-['At the same time, the company wants to save money.','Ao mesmo tempo, a empresa quer economizar dinheiro.'],
-['Years ago, managers used paper logs and phone calls.','Há anos, os gestores usavam registros em papel e ligações.'],
-['Today, technology gives them live information.','Hoje, a tecnologia dá a eles informação em tempo real.'],
-['Each vehicle has a small device installed.','Cada veículo tem um pequeno dispositivo instalado.'],
-['This device is connected to the engine and to a GPS satellite.','Esse dispositivo está ligado ao motor e a um satélite de GPS.'],
-['It sends data to a central system through the mobile network.','Ele envia dados para um sistema central pela rede móvel.'],
-['The manager sees everything on a screen.','O gestor vê tudo em uma tela.'],
-['This is called telematics.','Isso se chama telemática.'],
-['It combines telecommunication and information technology.','Ela combina telecomunicação e tecnologia da informação.'],
-['Let us look at the main types of data.','Vamos ver os principais tipos de dados.'],
-['The first is location: where is each vehicle right now?','O primeiro é a localização: onde está cada veículo agora?'],
-['The system shows a small icon on a map.','O sistema mostra um pequeno ícone em um mapa.'],
-['The second is speed.','O segundo é a velocidade.'],
-['The device records how fast the driver is going.','O dispositivo registra a que velocidade o motorista vai.'],
-['The third is fuel consumption.','O terceiro é o consumo de combustível.'],
-['It shows how many liters the vehicle uses per hundred kilometers.','Mostra quantos litros o veículo usa por cem quilômetros.'],
-['The fourth is engine data, such as temperature and pressure.','O quarto são os dados do motor, como temperatura e pressão.'],
-['The fifth is driver behavior.','O quinto é o comportamento do motorista.'],
-['Sudden braking and hard acceleration are recorded.','Freadas bruscas e acelerações fortes são registradas.'],
-['Idle time is also important.','O tempo parado com o motor ligado também é importante.'],
-['Idle time means the engine is on, but the vehicle is not moving.','Idle time significa que o motor está ligado, mas o veículo não se move.'],
-['It wastes fuel and increases pollution.','Isso desperdiça combustível e aumenta a poluição.'],
-['A good manager checks these numbers every day.','Um bom gestor confere esses números todos os dias.'],
-['He compares them with the goals of the company.','Ele compara com as metas da empresa.'],
-['When a number is not normal, he investigates.','Quando um número não é normal, ele investiga.'],
-['Safety is the first priority in fleet management.','Segurança é a primeira prioridade na gestão de frotas.'],
-['The system can send an alert when something is wrong.','O sistema pode enviar um alerta quando algo está errado.'],
-['An alert is a message on the screen or on the phone.','Um alerta é uma mensagem na tela ou no celular.'],
-['For example: speeding alert, when a driver goes over the limit.','Por exemplo: alerta de excesso de velocidade, quando o motorista passa do limite.'],
-['Or: harsh braking alert, when a driver stops very suddenly.','Ou: alerta de frenagem brusca, quando o motorista para de repente.'],
-['Or: geofence alert, when a vehicle leaves a planned area.','Ou: alerta de cerca virtual, quando um veículo sai de uma área planejada.'],
-['A geofence is a virtual border drawn on a map.','Uma cerca virtual é uma fronteira desenhada em um mapa.'],
-['There are also alerts for tired drivers.','Também há alertas para motoristas cansados.'],
-['A camera can notice closed eyes or a head that falls.','Uma câmera pode notar olhos fechados ou a cabeça caindo.'],
-['The system then makes a loud sound in the cabin.','O sistema então faz um som alto na cabine.'],
-['After an alert, the manager contacts the driver.','Depois de um alerta, o gestor contata o motorista.'],
-['He does not blame the driver at first.','Ele não culpa o motorista logo de início.'],
-['He asks: Is everything okay? What happened?','Ele pergunta: Está tudo bem? O que aconteceu?'],
-['Many problems are caused by traffic or bad roads.','Muitos problemas são causados por trânsito ou estradas ruins.'],
-['Training and feedback improve driver safety over time.','Treinamento e retorno melhoram a segurança do motorista com o tempo.'],
-['Some companies give rewards to safe drivers.','Algumas empresas dão prêmios a motoristas seguros.'],
-['Fewer accidents mean lower insurance costs.','Menos acidentes significam menores custos de seguro.'],
-['Let us talk about maintenance.','Vamos falar sobre manutenção.'],
-['A broken vehicle is expensive and stops deliveries.','Um veículo quebrado é caro e para as entregas.'],
-['Preventive maintenance means fixing things before they break.','Manutenção preventiva significa consertar antes de quebrar.'],
-['The system counts kilometers and engine hours.','O sistema conta quilômetros e horas de motor.'],
-['When a limit is reached, it creates a service reminder.','Quando um limite é atingido, ele cria um lembrete de serviço.'],
-['For example, an oil change every ten thousand kilometers.','Por exemplo, troca de óleo a cada dez mil quilômetros.'],
-['Tires, brakes, and filters are also checked.','Pneus, freios e filtros também são verificados.'],
-['The manager schedules the repair for a quiet day.','O gestor agenda o reparo para um dia tranquilo.'],
-['Then the vehicle is not missing during a busy delivery.','Assim o veículo não fica faltando em uma entrega movimentada.'],
-['Engine data can also warn about a problem early.','Os dados do motor também podem avisar de um problema cedo.'],
-['A rising temperature may mean a leak.','Uma temperatura subindo pode significar um vazamento.'],
-['Low pressure may mean a damaged tire.','Pressão baixa pode significar um pneu danificado.'],
-['Fixing a small problem costs much less than a big failure.','Consertar um problema pequeno custa muito menos do que uma grande falha.'],
-['Fuel is usually the largest cost of a fleet.','O combustível costuma ser o maior custo de uma frota.'],
-['Better routes save fuel and time.','Rotas melhores economizam combustível e tempo.'],
-['Route planning software finds the shortest path.','O software de planejamento de rotas encontra o caminho mais curto.'],
-['It also considers traffic and delivery windows.','Ele também considera o trânsito e as janelas de entrega.'],
-['Smooth driving can reduce fuel use by ten or fifteen percent.','Direção suave pode reduzir o uso de combustível em dez ou quinze por cento.'],
-['These savings can reach thousands of dollars each month.','Essa economia pode chegar a milhares de dólares por mês.'],
-['Now imagine you talk to a customer.','Agora imagine que você fala com um cliente.'],
-['The customer asks: How can your system help my company?','O cliente pergunta: Como o seu sistema pode ajudar a minha empresa?'],
-['You can answer: It gives you full visibility of your fleet.','Você pode responder: Ele dá visibilidade total da sua frota.'],
-['You will see where every vehicle is, in real time.','Você verá onde cada veículo está, em tempo real.'],
-['You will also reduce fuel costs and improve safety.','Você também vai reduzir custos de combustível e melhorar a segurança.'],
-['The customer asks: How long does the installation take?','O cliente pergunta: Quanto tempo leva a instalação?'],
-['You say: About one hour per vehicle.','Você diz: Cerca de uma hora por veículo.'],
-['He asks: Is the data safe?','Ele pergunta: Os dados estão seguros?'],
-['You say: Yes, all data is encrypted and stored in a secure server.','Você diz: Sim, todos os dados são criptografados e guardados em um servidor seguro.'],
-['He asks: What is the price?','Ele pergunta: Qual é o preço?'],
-['You say: It depends on the number of vehicles and the plan.','Você diz: Depende do número de veículos e do plano.'],
-['I can send you a detailed proposal tomorrow.','Posso enviar uma proposta detalhada amanhã.'],
-['Always finish with a clear next step.','Sempre termine com um próximo passo claro.'],
-['Finally, a manager must make reports.','Por fim, um gestor precisa fazer relatórios.'],
-['A report should be short, clear, and based on numbers.','Um relatório deve ser curto, claro e baseado em números.'],
-['Start with the main result.','Comece com o resultado principal.'],
-['For example: Fuel consumption dropped eight percent this month.','Por exemplo: O consumo de combustível caiu oito por cento neste mês.'],
-['Then explain the reason.','Depois explique o motivo.'],
-['We trained the drivers and improved the routes.','Treinamos os motoristas e melhoramos as rotas.'],
-['Show a simple chart, if possible.','Mostre um gráfico simples, se possível.'],
-['End with a recommendation.','Termine com uma recomendação.'],
-['We recommend extending the training to all regions.','Recomendamos estender o treinamento a todas as regiões.'],
-['With data, decisions become clearer and faster.','Com dados, as decisões ficam mais claras e rápidas.'],
-['That is the power of modern fleet management.','Esse é o poder da gestão de frotas moderna.']
-],words:[['telematics','telemática'],['geofence','cerca virtual'],['idle time','tempo parado com motor ligado']]},
-/* ---------------------------------------------------------- */
-bizmeet:{title:'Leading a Business Meeting',tier:3,ch:['Before the meeting','Opening','Discussing the agenda','Disagreeing politely','Decisions and actions','Closing and follow-up'],s:[
-['A good meeting saves time and builds trust.','Uma boa reunião economiza tempo e constrói confiança.'],
-['A bad meeting wastes everyone’s day.','Uma reunião ruim desperdiça o dia de todo mundo.'],
-['The difference starts before the meeting.','A diferença começa antes da reunião.'],
-['First, ask yourself: Do we really need a meeting?','Primeiro, pergunte a si mesmo: Precisamos mesmo de uma reunião?'],
-['Sometimes an email is enough.','Às vezes um e-mail basta.'],
-['If you need a meeting, decide the goal.','Se precisar de uma reunião, decida o objetivo.'],
-['What decision do you want at the end?','Que decisão você quer no final?'],
-['Then write a short agenda.','Depois escreva uma pauta curta.'],
-['An agenda is a list of topics and times.','Uma pauta é uma lista de assuntos e horários.'],
-['Send it with the invitation.','Envie junto com o convite.'],
-['Invite only the people who are necessary.','Convide só as pessoas necessárias.'],
-['Choose a time that works for everyone.','Escolha um horário que sirva para todos.'],
-['If people are in different countries, check the time zones.','Se as pessoas estão em países diferentes, confira os fusos horários.'],
-['Prepare your slides and test the screen share.','Prepare os slides e teste o compartilhamento de tela.'],
-['Join the call a few minutes early.','Entre na chamada alguns minutos antes.'],
-['The meeting starts on time.','A reunião começa no horário.'],
-['Say: Good morning, everyone. Thank you for joining.','Diga: Bom dia a todos. Obrigado por participarem.'],
-['Wait a moment while the last people join.','Espere um momento enquanto os últimos entram.'],
-['Then say: Let’s get started.','Depois diga: Vamos começar.'],
-['If there are new people, introduce them.','Se houver pessoas novas, apresente-as.'],
-['I’d like to welcome Maria from the sales team.','Gostaria de dar as boas-vindas à Maria, da equipe de vendas.'],
-['Explain the goal of the meeting in one sentence.','Explique o objetivo da reunião em uma frase.'],
-['The purpose of today’s meeting is to decide on the new schedule.','O objetivo da reunião de hoje é decidir o novo cronograma.'],
-['Then show the agenda.','Depois mostre a pauta.'],
-['We have three points and forty-five minutes.','Temos três pontos e quarenta e cinco minutos.'],
-['Ask someone to take notes.','Peça que alguém faça as anotações.'],
-['Could you take the minutes, please?','Você poderia fazer a ata, por favor?'],
-['Remind everyone to mute their microphones when they are not speaking.','Lembre todos de silenciarem o microfone quando não estiverem falando.'],
-['Now you move to the first topic.','Agora você passa ao primeiro assunto.'],
-['Say: Let’s move on to the first item.','Diga: Vamos passar ao primeiro item.'],
-['Give a short summary of the situation.','Dê um breve resumo da situação.'],
-['Then ask for opinions.','Depois peça opiniões.'],
-['What do you think about this, John?','O que você acha disso, John?'],
-['Does anyone have any thoughts?','Alguém tem alguma ideia?'],
-['If someone is quiet, invite them to speak.','Se alguém estiver quieto, convide a falar.'],
-['Listen without interrupting.','Ouça sem interromper.'],
-['When you agree, say: That’s a good point.','Quando concordar, diga: Esse é um bom argumento.'],
-['I completely agree with Anna.','Concordo totalmente com a Anna.'],
-['If a person talks for too long, be polite.','Se uma pessoa falar demais, seja educado.'],
-['Say: Thank you, Tom. Let’s hear from someone else.','Diga: Obrigado, Tom. Vamos ouvir outra pessoa.'],
-['If the discussion goes off topic, bring it back.','Se a discussão sair do assunto, traga de volta.'],
-['Let’s come back to the main topic.','Vamos voltar ao assunto principal.'],
-['We can discuss that later, in a separate meeting.','Podemos discutir isso depois, em uma reunião separada.'],
-['Keep an eye on the time.','Fique de olho no tempo.'],
-['Sometimes people disagree, and that is healthy.','Às vezes as pessoas discordam, e isso é saudável.'],
-['But the way you disagree matters.','Mas a forma como você discorda importa.'],
-['Do not say: You are wrong.','Não diga: Você está errado.'],
-['Say: I see your point, but I have a different view.','Diga: Entendo o seu ponto, mas tenho uma visão diferente.'],
-['Or: I’m not sure I agree. Can I explain why?','Ou: Não tenho certeza se concordo. Posso explicar por quê?'],
-['Or: That’s interesting. Have we thought about another option?','Ou: Interessante. Será que pensamos em outra opção?'],
-['Use soft words like “maybe”, “perhaps”, and “I think”.','Use palavras suaves como “maybe”, “perhaps” e “I think”.'],
-['Support your opinion with facts and numbers.','Apoie a sua opinião com fatos e números.'],
-['According to the report, the delay costs us five thousand dollars a week.','De acordo com o relatório, o atraso nos custa cinco mil dólares por semana.'],
-['If you do not understand someone, ask for clarification.','Se você não entender alguém, peça esclarecimento.'],
-['Sorry, could you clarify what you mean?','Desculpe, você poderia esclarecer o que quer dizer?'],
-['Then repeat the idea in your own words.','Depois repita a ideia com as suas palavras.'],
-['So, if I understand correctly, you suggest that we wait a month.','Então, se entendi bem, você sugere que esperemos um mês.'],
-['This avoids many mistakes.','Isso evita muitos erros.'],
-['When the group is divided, look for a compromise.','Quando o grupo está dividido, procure um meio-termo.'],
-['Maybe we can test the new plan in one region first.','Talvez possamos testar o novo plano primeiro em uma região.'],
-['Soon, you are near a decision.','Logo, vocês estão perto de uma decisão.'],
-['Summarize what you heard.','Resuma o que ouviu.'],
-['To sum up, we agree on the new schedule, but we need more time for testing.','Resumindo, concordamos com o novo cronograma, mas precisamos de mais tempo para testes.'],
-['Ask: Is everyone comfortable with this?','Pergunte: Todos estão de acordo com isso?'],
-['If nobody objects, say: Great, then it’s decided.','Se ninguém objetar, diga: Ótimo, então está decidido.'],
-['Now assign the actions.','Agora atribua as ações.'],
-['Every action needs a person and a date.','Toda ação precisa de uma pessoa e de uma data.'],
-['Sarah, could you send the new plan by Friday?','Sarah, você poderia enviar o novo plano até sexta?'],
-['Mike will update the customer on Monday.','O Mike vai atualizar o cliente na segunda-feira.'],
-['I will book the next meeting.','Eu vou marcar a próxima reunião.'],
-['Write the actions where everyone can see them.','Escreva as ações onde todos possam ver.'],
-['This is what turns talk into results.','É isso que transforma conversa em resultado.'],
-['You have five minutes left.','Faltam cinco minutos.'],
-['Say: We’re running out of time, so let’s wrap up.','Diga: Estamos ficando sem tempo, então vamos encerrar.'],
-['Ask if anyone has final comments.','Pergunte se alguém tem comentários finais.'],
-['Thank everyone for their time and their ideas.','Agradeça a todos pelo tempo e pelas ideias.'],
-['Say: Thank you all. The meeting is over.','Diga: Obrigado a todos. A reunião está encerrada.'],
-['Do not let the meeting run longer than planned.','Não deixe a reunião passar do tempo planejado.'],
-['After the meeting, send a short summary email.','Depois da reunião, envie um e-mail curto de resumo.'],
-['Include the decisions, the actions, the owners, and the dates.','Inclua as decisões, as ações, os responsáveis e as datas.'],
-['Write: Hi all, here is a summary of today’s meeting.','Escreva: Olá a todos, segue um resumo da reunião de hoje.'],
-['Please let me know if I missed anything.','Por favor, me avisem se eu esqueci alguma coisa.'],
-['A day later, check the progress.','Um dia depois, confira o andamento.'],
-['If something is late, send a friendly reminder.','Se algo estiver atrasado, envie um lembrete gentil.'],
-['Good meetings are clear, short, and useful.','Boas reuniões são claras, curtas e úteis.'],
-['With practice, you will lead them with confidence.','Com a prática, você vai conduzi-las com confiança.']
-],words:[['agenda','pauta'],['minutes','ata da reunião'],['to wrap up','encerrar']]}
-});
+/* HISTÓRIAS LENTAS v51 — diálogos, parte 2 (níveis mais altos) */
+DLG.immig={title:'The Immigration Interview',tier:2,
+who:{A:['Rafael','m'],B:['Officer Davis','f'],C:['Officer Moore','m']},
+words:[['purpose of your visit','motivo da visita'],['return ticket','passagem de volta'],['to declare','declarar']],
+text:`
+# Approaching the booth
+B|Next, please. Come forward.|Próximo, por favor. Aproxime-se.
+A|Good afternoon, officer.|Boa tarde, oficial.
+B|Good afternoon. Passport, please.|Boa tarde. Passaporte, por favor.
+A|Here you are. I also have my visa.|Aqui está. Eu também tenho o meu visto.
+B|Thank you. Please look at the camera.|Obrigada. Por favor, olhe para a câmera.
+A|Like this?|Assim?
+B|Yes. Now put your fingers on the scanner.|Sim. Agora coloque os dedos no scanner.
+A|Left hand first, or right?|Mão esquerda primeiro, ou direita?
+B|Four fingers on the left hand, please.|Quatro dedos da mão esquerda, por favor.
+A|Okay. Is it correct now?|Certo. Está correto agora?
+B|Yes, that’s fine. Now I have some questions.|Sim, está bom. Agora tenho algumas perguntas.
+A|Of course, no problem.|Claro, sem problema.
+# The purpose of your visit
+B|What is the purpose of your visit?|Qual é o motivo da sua visita?
+A|I’m here on business.|Estou aqui a trabalho.
+B|What kind of business?|Que tipo de negócio?
+A|I’m attending a technology conference in Houston.|Vou participar de uma conferência de tecnologia em Houston.
+B|Do you have an invitation letter?|Você tem uma carta-convite?
+A|Yes, I have it right here. From the organizer.|Sim, está aqui. Do organizador.
+B|And what do you do for a living?|E o que você faz da vida?
+A|I’m an operations manager at a transportation company.|Sou gerente de operações em uma empresa de transporte.
+B|Is this your first visit to the United States?|É a sua primeira visita aos Estados Unidos?
+A|No. I came here two years ago, also for work.|Não. Vim aqui há dois anos, também a trabalho.
+B|Did you stay for the full time on that trip?|Você ficou o tempo todo naquela viagem?
+A|Yes, I returned to Brazil on the date I planned.|Sim, voltei ao Brasil na data que planejei.
+# Where will you stay?
+B|How long will you stay this time?|Quanto tempo você vai ficar desta vez?
+A|Ten days. I’ll leave on the twentieth.|Dez dias. Vou embora no dia vinte.
+B|Where will you be staying?|Onde você vai se hospedar?
+A|At a hotel downtown. The Riverside Hotel.|Em um hotel no centro. O Riverside Hotel.
+B|Do you have the reservation with you?|Você está com a reserva?
+A|Yes, it’s on my phone. May I show you?|Sim, está no meu celular. Posso mostrar?
+B|Please. I need to see the dates.|Por favor. Preciso ver as datas.
+A|Here. Three nights downtown, then seven with a colleague.|Aqui. Três noites no centro, depois sete com um colega.
+B|With a colleague? Where?|Com um colega? Onde?
+A|At his house. I have his address written here.|Na casa dele. Tenho o endereço dele anotado aqui.
+B|Fine. Is he an American citizen?|Certo. Ele é cidadão americano?
+A|Yes, he is. We work together on the same project.|Sim, é. Trabalhamos juntos no mesmo projeto.
+# Money, work, and return
+B|Who is paying for your trip?|Quem está pagando a sua viagem?
+A|My company is paying for the flight and the hotel.|A minha empresa está pagando a passagem e o hotel.
+B|Do you have a return ticket?|Você tem passagem de volta?
+A|Yes. Here it is. I leave on the twentieth.|Sim. Aqui está. Eu volto no dia vinte.
+B|How much money are you carrying?|Quanto dinheiro você está levando?
+A|About two thousand dollars, and a credit card.|Cerca de dois mil dólares e um cartão de crédito.
+B|That’s fine. Do you plan to work here?|Está bem. Você planeja trabalhar aqui?
+A|No. I’ll only attend meetings and the conference.|Não. Só vou participar de reuniões e da conferência.
+B|Do you have family in Brazil?|Você tem família no Brasil?
+A|Yes, my wife and two children. And my job.|Sim, minha esposa e dois filhos. E o meu trabalho.
+B|Thank you. That’s all I need for now.|Obrigada. É tudo de que preciso por enquanto.
+A|Thank you, officer.|Obrigado, oficial.
+# Customs
+C|Good afternoon. Do you have anything to declare?|Boa tarde. Você tem algo a declarar?
+A|No, nothing to declare.|Não, nada a declarar.
+C|Are you carrying any food, plants, or animals?|Você está trazendo comida, plantas ou animais?
+A|I have some coffee for my colleague. Is that okay?|Tenho um pouco de café para o meu colega. Pode?
+C|Roasted coffee is fine. Is it in a sealed bag?|Café torrado pode. Está em um pacote lacrado?
+A|Yes, it’s sealed. It’s from Minas Gerais.|Sim, lacrado. É de Minas Gerais.
+C|Anything else? Any fruit, meat, or cheese?|Mais alguma coisa? Fruta, carne ou queijo?
+A|No, nothing like that.|Não, nada disso.
+C|May I look inside your suitcase?|Posso olhar dentro da sua mala?
+A|Of course. Here you go.|Claro. Aqui está.
+C|Thank you. It’s a routine check.|Obrigado. É uma verificação de rotina.
+A|I understand. Take your time.|Entendo. Fique à vontade.
+C|All good. Welcome to the United States.|Tudo certo. Bem-vindo aos Estados Unidos.
+# Staying calm
+A|Excuse me, officer. I didn’t understand one question.|Com licença, oficial. Não entendi uma pergunta.
+B|Which one? I can repeat it.|Qual? Posso repetir.
+A|About my colleague. Could you speak more slowly?|Sobre o meu colega. Você poderia falar mais devagar?
+B|Of course. Is he a citizen or a resident?|Claro. Ele é cidadão ou residente?
+A|A citizen. Thank you for repeating.|Cidadão. Obrigado por repetir.
+B|No problem. Many travelers feel nervous here.|Sem problema. Muitos viajantes ficam nervosos aqui.
+A|I was a little nervous, to be honest.|Eu estava um pouco nervoso, para ser sincero.
+B|Just answer honestly and clearly.|Basta responder com honestidade e clareza.
+A|That’s good advice. Can I ask for an interpreter if needed?|É um bom conselho. Posso pedir um intérprete, se precisar?
+B|Yes, you may. We have a Portuguese interpreter.|Sim, pode. Temos um intérprete de português.
+A|Good to know. Thank you again.|Bom saber. Obrigado de novo.
+B|Have a good stay, Mr. Silva. Enjoy Houston.|Tenha uma boa estadia, Sr. Silva. Aproveite Houston.
+`};
+DLG.jobint={title:'The Job Interview',tier:2,
+who:{A:['Paula','f'],B:['Mr. Smith','m'],C:['Ms. Lee','f']},
+words:[['resume','currículo'],['strength','ponto forte'],['follow-up','acompanhamento']],
+text:`
+# Arriving
+A|Hello, I’m Paula Reis. I have an interview at ten.|Olá, sou a Paula Reis. Tenho uma entrevista às dez.
+C|Welcome, Paula. Please take a seat.|Bem-vinda, Paula. Sente-se, por favor.
+A|Thank you. I’m a few minutes early.|Obrigada. Estou alguns minutos adiantada.
+C|That’s fine. Can I get you some water?|Tudo bem. Posso lhe oferecer água?
+A|Yes, please. That would be nice.|Sim, por favor. Seria ótimo.
+C|Mr. Smith will be with you in a moment.|O Sr. Smith vai atender você em um momento.
+B|Hello, Paula. I’m Robert Smith. Thank you for coming.|Olá, Paula. Sou Robert Smith. Obrigado por vir.
+A|Thank you for having me, Mr. Smith.|Obrigada por me receber, Sr. Smith.
+B|Please come in. Did you find us easily?|Entre, por favor. Você nos encontrou com facilidade?
+A|Yes, the directions were very clear.|Sim, as instruções estavam muito claras.
+# Tell me about yourself
+B|Let’s begin. Tell me about yourself.|Vamos começar. Fale sobre você.
+A|Of course. I’m an operations manager with eight years of experience.|Claro. Sou gerente de operações com oito anos de experiência.
+A|I have worked with transportation and vehicle data.|Trabalhei com transporte e dados de veículos.
+A|Now I’m looking for a bigger challenge.|Agora procuro um desafio maior.
+B|Interesting. Why do you want to work here?|Interessante. Por que você quer trabalhar aqui?
+A|I admire your products. And I like your focus on safety.|Admiro os seus produtos. E gosto do seu foco em segurança.
+B|What do you know about our company?|O que você sabe sobre a nossa empresa?
+A|You help companies manage fleets with real-time data.|Vocês ajudam empresas a gerenciar frotas com dados em tempo real.
+A|I also read that you opened an office in Brazil.|Também li que vocês abriram um escritório no Brasil.
+B|That’s right. It’s a growing market for us.|Isso mesmo. É um mercado em crescimento para nós.
+B|Good research. Let’s talk about your experience.|Boa pesquisa. Vamos falar sobre a sua experiência.
+# Your experience
+B|Tell me about your last job.|Fale sobre o seu último emprego.
+A|I managed a team of twelve people.|Eu gerenciava uma equipe de doze pessoas.
+A|I was responsible for the daily reports and the customers.|Eu era responsável pelos relatórios diários e pelos clientes.
+B|What was your biggest achievement there?|Qual foi a sua maior conquista lá?
+A|We reduced fuel costs by ten percent in one year.|Reduzimos os custos de combustível em dez por cento em um ano.
+B|How did you do that?|Como vocês fizeram isso?
+A|We trained the drivers and improved the routes.|Treinamos os motoristas e melhoramos as rotas.
+B|Impressive. Can you describe a difficult situation?|Impressionante. Você pode descrever uma situação difícil?
+A|Yes. A client was very unhappy with a delay.|Sim. Um cliente estava muito insatisfeito com um atraso.
+A|I called him the same day and offered a solution.|Liguei para ele no mesmo dia e ofereci uma solução.
+A|In the end, he stayed with the company.|No fim, ele continuou com a empresa.
+B|That’s a good example of customer care.|É um bom exemplo de cuidado com o cliente.
+# Strengths and challenges
+B|What are your main strengths?|Quais são os seus principais pontos fortes?
+A|I’m organized, and I solve problems quickly.|Sou organizada e resolvo problemas rápido.
+A|I also communicate clearly with different teams.|Também me comunico com clareza com equipes diferentes.
+B|And what is your biggest weakness?|E qual é a sua maior fraqueza?
+A|I sometimes take on too much work.|Às vezes assumo trabalho demais.
+B|How are you dealing with that?|Como você está lidando com isso?
+A|I make a weekly plan, and I ask for help when needed.|Faço um plano semanal e peço ajuda quando preciso.
+B|That’s honest. Where do you see yourself in five years?|É honesto. Onde você se vê em cinco anos?
+A|I’d like to lead a larger team, maybe regional.|Eu gostaria de liderar uma equipe maior, talvez regional.
+B|Good. Are you comfortable working with people in other countries?|Bom. Você se sente à vontade trabalhando com pessoas de outros países?
+A|Yes, I often have calls with clients in the United States.|Sim, frequentemente faço ligações com clientes nos Estados Unidos.
+B|Excellent. Now, what are your salary expectations?|Excelente. Agora, quais são as suas expectativas salariais?
+A|I’m open to discussing it, based on the responsibilities.|Estou aberta a conversar, de acordo com as responsabilidades.
+# Your questions
+B|Do you have any questions for us?|Você tem alguma pergunta para nós?
+A|Yes. What does a typical day look like in this role?|Sim. Como é um dia típico nesta função?
+B|You’ll start with reports, then meet your team and customers.|Você começa com relatórios, depois se reúne com a equipe e os clientes.
+A|How big is the team I would lead?|Qual o tamanho da equipe que eu lideraria?
+B|About ten people, in two locations.|Cerca de dez pessoas, em dois locais.
+A|What are the biggest challenges for this position?|Quais são os maiores desafios para esta posição?
+B|Growing fast without losing quality.|Crescer rápido sem perder qualidade.
+A|That sounds exciting. And what are the next steps?|Parece empolgante. E quais são os próximos passos?
+B|We’ll interview a few more people this week.|Vamos entrevistar mais algumas pessoas esta semana.
+B|Then we’ll call you by next Friday.|Depois ligaremos para você até a próxima sexta.
+A|That’s great. Thank you for explaining.|Ótimo. Obrigada por explicar.
+# After the interview
+A|Thank you for your time, Mr. Smith. I enjoyed our conversation.|Obrigada pelo seu tempo, Sr. Smith. Gostei da nossa conversa.
+B|Thank you, Paula. It was a pleasure.|Obrigado, Paula. Foi um prazer.
+A|I’m very interested in this position.|Estou muito interessada nesta posição.
+B|We can see that. Ms. Lee will walk you out.|Dá para ver. A Sra. Lee acompanha você até a saída.
+C|This way, please. How do you feel about the interview?|Por aqui, por favor. Como você se sente sobre a entrevista?
+A|I think it went well. I was nervous at first.|Acho que foi bem. No início eu estava nervosa.
+C|You did great. Everyone feels nervous.|Você foi muito bem. Todo mundo fica nervoso.
+A|Thank you, Ms. Lee. May I have your email?|Obrigada, Sra. Lee. Posso ter o seu e-mail?
+C|Of course. Send a short thank-you note today.|Claro. Envie um breve bilhete de agradecimento hoje.
+A|I will. Have a great day!|Vou enviar. Tenha um ótimo dia!
+C|You too, Paula. Good luck!|A você também, Paula. Boa sorte!
+`};
+DLG.fleet={title:'Managing a Fleet with Data',tier:3,
+who:{A:['Daniel (fleet manager)','m'],B:['Maria (analyst)','f'],C:['Mr. Hall (customer)','m']},
+words:[['telematics','telemática'],['geofence','cerca virtual'],['idle time','tempo parado com motor ligado']],
+text:`
+# Morning review
+B|Good morning, Daniel. The dashboard is ready.|Bom dia, Daniel. O painel está pronto.
+A|Good morning, Maria. What do we have today?|Bom dia, Maria. O que temos hoje?
+B|Two hundred and forty vehicles are on the road.|Duzentos e quarenta veículos estão na estrada.
+A|Any critical alerts overnight?|Algum alerta crítico durante a noite?
+B|Three speeding alerts and one geofence alert.|Três alertas de excesso de velocidade e um de cerca virtual.
+A|Which vehicle left the geofence?|Qual veículo saiu da cerca virtual?
+B|Truck fourteen. It left the planned area at three a.m.|O caminhão quatorze. Saiu da área planejada às três da manhã.
+A|That’s strange. Was it stolen?|Isso é estranho. Foi roubado?
+B|No. The driver took a different road because of an accident.|Não. O motorista pegou outra estrada por causa de um acidente.
+A|Okay. Please confirm with him by phone.|Certo. Por favor, confirme com ele por telefone.
+B|Already done. He’s safe, and the cargo is fine.|Já fiz isso. Ele está bem, e a carga também.
+A|Good work. Let’s look at the numbers.|Bom trabalho. Vamos ver os números.
+# Reading the data
+A|How is fuel consumption this week?|Como está o consumo de combustível nesta semana?
+B|It dropped by eight percent compared to last month.|Caiu oito por cento em comparação com o mês passado.
+A|That’s excellent. What changed?|Excelente. O que mudou?
+B|The new route plan, and less idle time.|O novo plano de rotas e menos tempo parado com o motor ligado.
+A|What is the average idle time per vehicle?|Qual é o tempo médio parado por veículo?
+B|About forty minutes per day, down from sixty.|Cerca de quarenta minutos por dia, antes eram sessenta.
+A|Still too high. Which drivers have the highest numbers?|Ainda é alto. Quais motoristas têm os maiores números?
+B|Five drivers are above ninety minutes.|Cinco motoristas estão acima de noventa minutos.
+A|Let’s talk to them this week. Training, not punishment.|Vamos conversar com eles esta semana. Treinamento, não punição.
+B|Agreed. I’ll prepare a short training session.|Combinado. Vou preparar uma sessão de treinamento curta.
+A|And harsh braking? That affects safety and tires.|E as frenagens bruscas? Isso afeta segurança e pneus.
+B|It improved. Down twenty percent since the training.|Melhorou. Caiu vinte por cento desde o treinamento.
+# Safety and maintenance
+A|What about maintenance alerts?|E os alertas de manutenção?
+B|Twelve vehicles need an oil change this week.|Doze veículos precisam de troca de óleo esta semana.
+A|Can we schedule them for the weekend?|Podemos agendar para o fim de semana?
+B|Yes, but three of them are on long trips.|Sim, mas três deles estão em viagens longas.
+A|Then do those three when they return on Monday.|Então faça esses três quando voltarem na segunda.
+B|Okay. Also, truck nine has a rising engine temperature.|Certo. Além disso, o caminhão nove tem temperatura do motor subindo.
+A|That’s a warning sign. It could be a leak.|É um sinal de alerta. Pode ser um vazamento.
+B|Should I stop the vehicle?|Devo parar o veículo?
+A|Yes, send it to the workshop today.|Sim, mande para a oficina hoje.
+B|Understood. I’ll notify the driver and the workshop.|Entendido. Vou avisar o motorista e a oficina.
+A|Fixing a small problem now costs much less than a big failure.|Consertar um problema pequeno agora custa bem menos que uma grande falha.
+B|Exactly. That’s the value of data.|Exatamente. Esse é o valor dos dados.
+# A customer call
+C|Hello, Daniel. This is Peter Hall from Hall Logistics.|Olá, Daniel. Aqui é Peter Hall, da Hall Logistics.
+A|Good morning, Mr. Hall. How can I help you?|Bom dia, Sr. Hall. Como posso ajudar?
+C|We’re thinking about a telematics system for our fleet.|Estamos pensando em um sistema de telemática para a nossa frota.
+A|Great. How many vehicles do you have?|Ótimo. Quantos veículos vocês têm?
+C|Eighty trucks and about thirty vans.|Oitenta caminhões e cerca de trinta vans.
+A|Our system gives you real-time location, fuel data, and driver alerts.|O nosso sistema dá localização em tempo real, dados de combustível e alertas de motorista.
+C|How long does the installation take?|Quanto tempo leva a instalação?
+A|About one hour per vehicle. We can do it in your yard.|Cerca de uma hora por veículo. Podemos fazer no seu pátio.
+C|Is the data safe? We’re worried about privacy.|Os dados estão seguros? Estamos preocupados com privacidade.
+A|Yes. Everything is encrypted and stored on secure servers.|Sim. Tudo é criptografado e guardado em servidores seguros.
+C|And what is the price?|E qual é o preço?
+A|It depends on the number of vehicles. I’ll send a detailed proposal tomorrow.|Depende do número de veículos. Enviarei uma proposta detalhada amanhã.
+# Planning and costs
+B|Daniel, the monthly cost report is ready.|Daniel, o relatório mensal de custos está pronto.
+A|Thanks. What is our biggest cost?|Obrigado. Qual é o nosso maior custo?
+B|Fuel, by far. About forty percent of the total.|Combustível, de longe. Cerca de quarenta por cento do total.
+A|And how can we reduce it further?|E como podemos reduzi-lo ainda mais?
+B|Better routes, and smoother driving.|Rotas melhores e direção mais suave.
+A|Can you estimate the savings?|Você consegue estimar a economia?
+B|If we reach ten percent more, about twenty thousand dollars a month.|Se chegarmos a mais dez por cento, cerca de vinte mil dólares por mês.
+A|That’s significant. Let’s include it in the plan.|É significativo. Vamos incluir no plano.
+B|I’ll also add a chart of the last six months.|Também vou incluir um gráfico dos últimos seis meses.
+A|Good. Keep it simple and clear.|Bom. Mantenha simples e claro.
+B|Of course. A short summary, then the details.|Claro. Um resumo curto, depois os detalhes.
+# The weekly report
+A|Maria, let’s prepare the report for management.|Maria, vamos preparar o relatório para a diretoria.
+B|What should I put first?|O que devo colocar primeiro?
+A|The main result: fuel consumption dropped eight percent.|O resultado principal: o consumo de combustível caiu oito por cento.
+B|Then the reasons: training and new routes.|Depois os motivos: treinamento e novas rotas.
+A|Exactly. And then the risks.|Exatamente. E depois os riscos.
+B|Truck nine, and the five drivers with high idle time.|O caminhão nove e os cinco motoristas com muito tempo parado.
+A|End with a recommendation.|Termine com uma recomendação.
+B|We recommend extending the training to all regions.|Recomendamos estender o treinamento a todas as regiões.
+A|Perfect. Send it to me before noon.|Perfeito. Envie para mim antes do meio-dia.
+B|I will. Thank you for the support, Daniel.|Vou enviar. Obrigada pelo apoio, Daniel.
+A|Thank you, Maria. With good data, decisions are easier.|Obrigado, Maria. Com bons dados, as decisões ficam mais fáceis.
+`};
+DLG.bizmeet={title:'Leading a Business Meeting',tier:3,
+who:{A:['Laura (leader)','f'],B:['John','m'],C:['Priya','f'],D:['Tom','m']},
+words:[['agenda','pauta'],['minutes','ata da reunião'],['to wrap up','encerrar']],
+text:`
+# Opening
+A|Good morning, everyone. Thank you for joining.|Bom dia a todos. Obrigada por participarem.
+B|Good morning, Laura.|Bom dia, Laura.
+C|Good morning. Can everyone hear me?|Bom dia. Todos me ouvem?
+A|Yes, we can hear you, Priya. Let’s wait a moment for Tom.|Sim, ouvimos, Priya. Vamos esperar um momento pelo Tom.
+D|Sorry I’m late. I had a problem with the link.|Desculpem o atraso. Tive um problema com o link.
+A|No problem. Let’s get started.|Sem problema. Vamos começar.
+A|The purpose of today’s meeting is to decide on the new schedule.|O objetivo da reunião de hoje é decidir o novo cronograma.
+A|We have three points and forty-five minutes.|Temos três pontos e quarenta e cinco minutos.
+A|John, could you take the minutes, please?|John, você poderia fazer a ata, por favor?
+B|Of course. I’ll write them.|Claro. Eu escrevo.
+A|Please mute your microphones when you’re not speaking.|Por favor, silenciem o microfone quando não estiverem falando.
+# First topic
+A|Let’s move on to the first item: the delivery delay.|Vamos passar ao primeiro item: o atraso nas entregas.
+D|The delay is about two weeks, because of a supplier problem.|O atraso é de cerca de duas semanas, por causa de um problema com o fornecedor.
+A|What do you think about this, Priya?|O que você acha disso, Priya?
+C|I think we should talk to the customer today.|Acho que devemos falar com o cliente hoje.
+D|I agree, but I’d like to offer a solution first.|Concordo, mas gostaria de oferecer uma solução primeiro.
+A|That’s a good point, Tom. What solution do you suggest?|Esse é um bom argumento, Tom. Que solução você sugere?
+D|We can send the first half of the order next week.|Podemos enviar a primeira metade do pedido na semana que vem.
+B|How much would that cost?|Quanto isso custaria?
+D|About three thousand dollars extra, for the express shipping.|Cerca de três mil dólares a mais, pelo frete expresso.
+A|Does anyone have any other ideas?|Alguém tem outras ideias?
+C|We could ask the supplier to pay part of it.|Poderíamos pedir ao fornecedor que pague uma parte.
+A|Good idea. Let’s note that down.|Boa ideia. Vamos anotar.
+# Disagreeing politely
+B|I’m not sure I agree with the express shipping.|Não tenho certeza se concordo com o frete expresso.
+A|Could you explain why, John?|Você poderia explicar por quê, John?
+B|It’s expensive, and we don’t know if the customer wants it.|É caro, e não sabemos se o cliente quer.
+D|I see your point, but I have a different view.|Entendo o seu ponto, mas tenho uma visão diferente.
+D|According to the report, the delay costs us five thousand dollars a week.|De acordo com o relatório, o atraso nos custa cinco mil dólares por semana.
+B|That’s true. I hadn’t thought about that.|É verdade. Eu não tinha pensado nisso.
+C|Maybe we can ask the customer first.|Talvez possamos perguntar ao cliente primeiro.
+A|Sorry, Priya, could you clarify what you mean?|Desculpe, Priya, você poderia esclarecer o que quer dizer?
+C|We send two options, and the customer chooses.|Enviamos duas opções, e o cliente escolhe.
+A|So, if I understand correctly, you suggest giving a choice.|Então, se entendi bem, você sugere dar uma escolha.
+C|Exactly. It also shows that we care.|Exatamente. Isso também mostra que nos importamos.
+B|That sounds like a good compromise.|Parece um bom meio-termo.
+# Decisions and actions
+A|Let’s sum up. We offer two options to the customer.|Vamos resumir. Oferecemos duas opções ao cliente.
+A|Option one is to wait two weeks, with a discount.|A opção um é esperar duas semanas, com desconto.
+A|Option two is a partial delivery next week.|A opção dois é uma entrega parcial na semana que vem.
+A|Is everyone comfortable with this?|Todos estão de acordo com isso?
+D|Yes, I’m fine with it.|Sim, por mim tudo bem.
+B|Fine with me, too.|Por mim também.
+A|Great, then it’s decided. Now let’s assign the actions.|Ótimo, então está decidido. Agora vamos atribuir as ações.
+A|Priya, could you write the offer by Wednesday?|Priya, você poderia escrever a oferta até quarta?
+C|Sure. I’ll send it to you for review.|Claro. Vou enviá-la para você revisar.
+A|Tom, please talk to the supplier about the cost.|Tom, por favor, converse com o fornecedor sobre o custo.
+D|Will do. I’ll call him tomorrow morning.|Farei isso. Ligo para ele amanhã de manhã.
+A|And I’ll book the next meeting for next Monday.|E eu marco a próxima reunião para a próxima segunda.
+# Closing the meeting
+A|We’re running out of time, so let’s wrap up.|Estamos ficando sem tempo, então vamos encerrar.
+A|Does anyone have final comments?|Alguém tem comentários finais?
+B|Just one. Can we have the minutes today?|Só um. Podemos ter a ata hoje?
+A|Yes, John will send them this afternoon.|Sim, o John enviará esta tarde.
+B|I’ll include the decisions, owners, and dates.|Vou incluir as decisões, os responsáveis e as datas.
+C|Thank you, Laura. It was a very productive meeting.|Obrigada, Laura. Foi uma reunião muito produtiva.
+A|Thank you all. I appreciate your time and ideas.|Obrigada a todos. Agradeço pelo tempo e pelas ideias.
+D|Have a good rest of the day, everyone.|Tenham um bom resto de dia, pessoal.
+A|You too. The meeting is over. Goodbye!|Vocês também. A reunião está encerrada. Tchau!
+B|Goodbye!|Tchau!
+# Follow-up
+B|Hi all, here is a summary of today’s meeting.|Olá a todos, segue o resumo da reunião de hoje.
+B|Decision: we offer two options to the customer.|Decisão: oferecemos duas opções ao cliente.
+B|Priya will send the offer by Wednesday.|A Priya enviará a oferta até quarta.
+B|Tom will talk to the supplier tomorrow.|O Tom falará com o fornecedor amanhã.
+B|Please let me know if I missed anything.|Por favor, me avisem se esqueci alguma coisa.
+A|Thanks, John. That looks perfect.|Obrigada, John. Está perfeito.
+C|Thanks. I’ll start on the offer now.|Obrigada. Vou começar a oferta agora.
+D|Great summary. Talk to you on Monday.|Ótimo resumo. Falamos na segunda.
+`};
+
+/* capítulos extras: conversa livre sobre o tema */
+DLG.airport.text+=`
+# Free chat on the way
+D|So, Carlos, is this your first time in Texas?|Então, Carlos, é a sua primeira vez no Texas?
+A|Yes. I’ve only seen Texas in movies.|Sim. Só vi o Texas em filmes.
+D|Ha! The real Texas is bigger than the movies.|Ha! O Texas de verdade é maior do que nos filmes.
+A|What should I eat while I’m here?|O que devo comer enquanto estiver aqui?
+D|Barbecue, for sure. And Tex-Mex food.|Churrasco, com certeza. E comida Tex-Mex.
+A|Is it spicy?|É apimentada?
+D|Sometimes. Ask for it mild if you prefer.|Às vezes. Peça suave se preferir.
+A|Good tip. Do people use taxis or apps here?|Boa dica. As pessoas usam táxis ou aplicativos aqui?
+D|Both. Apps are cheaper, taxis are easier at the airport.|Os dois. Aplicativos são mais baratos, táxis são mais fáceis no aeroporto.
+A|I’ll take a taxi, then. My hotel is downtown.|Vou pegar um táxi, então. Meu hotel fica no centro.
+D|Perfect. Have a great trip, Carlos!|Perfeito. Tenha uma ótima viagem, Carlos!
+A|You too, Emma. Thanks for the company!|Você também, Emma. Obrigado pela companhia!
+`;
+DLG.hotel.text+=`
+# Free chat at the lobby
+C|Excuse me, are you enjoying the city?|Com licença, você está gostando da cidade?
+A|Very much. I visited the river park yesterday.|Muito. Visitei o parque do rio ontem.
+C|It’s beautiful. Did you take a boat tour?|É lindo. Você fez o passeio de barco?
+A|Not yet. Is it worth it?|Ainda não. Vale a pena?
+C|Yes! The evening tour is the best.|Sim! O passeio da noite é o melhor.
+A|What time does it start?|A que horas começa?
+C|At seven. You can buy tickets at the front desk.|Às sete. Você pode comprar ingressos na recepção.
+A|Thank you, Nina. Do you live nearby?|Obrigada, Nina. Você mora por perto?
+C|Yes, about twenty minutes by bus.|Sim, a cerca de vinte minutos de ônibus.
+A|And do you like working in a hotel?|E você gosta de trabalhar em um hotel?
+C|I do. I meet people from all over the world.|Gosto. Conheço pessoas do mundo todo.
+A|That sounds wonderful. See you tomorrow!|Parece maravilhoso. Até amanhã!
+`;
+DLG.immig.text+=`
+# After the interview
+A|Excuse me, officer. Where can I find a taxi?|Com licença, oficial. Onde encontro um táxi?
+C|Go out through the main door and turn left.|Saia pela porta principal e vire à esquerda.
+A|Is there a bus to downtown?|Há ônibus para o centro?
+C|Yes, every twenty minutes. The stop is on the right.|Sim, a cada vinte minutos. O ponto fica à direita.
+A|How much is the ticket?|Quanto custa a passagem?
+C|About two dollars. You can pay by card.|Cerca de dois dólares. Dá para pagar com cartão.
+A|And is it safe to travel at night?|E é seguro viajar à noite?
+C|Yes, but I recommend a taxi after ten p.m.|Sim, mas recomendo táxi depois das dez da noite.
+A|Thank you very much for the information.|Muito obrigado pela informação.
+C|You’re welcome. Enjoy your stay.|De nada. Aproveite a estadia.
+A|I will. Goodbye!|Vou aproveitar. Tchau!
+C|Goodbye, sir.|Tchau, senhor.
+`;
+DLG.jobint.text+=`
+# A week later
+C|Hello, Paula? This is Ms. Lee from the company.|Alô, Paula? Aqui é a Sra. Lee, da empresa.
+A|Hello, Ms. Lee! Nice to hear from you.|Olá, Sra. Lee! Que bom ouvir você.
+C|I have good news. We would like to offer you the job.|Tenho boas notícias. Gostaríamos de lhe oferecer a vaga.
+A|Really? Thank you so much! I’m very happy.|Sério? Muito obrigada! Estou muito feliz.
+C|The salary is in the range we discussed.|O salário está na faixa que conversamos.
+A|That sounds good. What is the start date?|Parece bom. Qual é a data de início?
+C|We’d like you to start on the first of next month.|Gostaríamos que você começasse no dia primeiro do mês que vem.
+A|I need to give notice at my current job.|Preciso avisar o meu emprego atual.
+C|Of course. Take a few days to decide.|Claro. Leve alguns dias para decidir.
+A|I’ll answer by Monday. Thank you again.|Respondo até segunda. Obrigada de novo.
+C|Perfect. We’ll send the contract by email.|Perfeito. Enviaremos o contrato por e-mail.
+A|Thank you. Have a wonderful day!|Obrigada. Tenha um dia maravilhoso!
+`;
+DLG.fleet.text+=`
+# Free chat after work
+B|Daniel, can I ask you something about my career?|Daniel, posso perguntar uma coisa sobre a minha carreira?
+A|Of course, Maria. What’s on your mind?|Claro, Maria. O que você está pensando?
+B|I’d like to learn more about predictive maintenance.|Gostaria de aprender mais sobre manutenção preditiva.
+A|Good choice. It uses data to predict failures.|Boa escolha. Usa dados para prever falhas.
+B|Do you recommend any course?|Você recomenda algum curso?
+A|Start with an online course on data analysis.|Comece com um curso on-line de análise de dados.
+B|And English? I have meetings with customers abroad.|E o inglês? Tenho reuniões com clientes no exterior.
+A|Practice a little every day. Listen, speak, and write.|Pratique um pouco todo dia. Ouça, fale e escreva.
+B|I’m doing that. It’s getting easier.|Estou fazendo isso. Está ficando mais fácil.
+A|Great. In six months, you’ll lead those meetings.|Ótimo. Em seis meses, você vai liderar essas reuniões.
+B|That’s my goal. Thanks for the advice!|Essa é a minha meta. Obrigada pelo conselho!
+A|Anytime. See you tomorrow, Maria.|Sempre que quiser. Até amanhã, Maria.
+`;
+DLG.bizmeet.text+=`
+# Free chat after the meeting
+D|Laura, do you have a minute?|Laura, você tem um minuto?
+A|Sure, Tom. What’s up?|Claro, Tom. O que houve?
+D|I’m nervous about calling the supplier.|Estou nervoso para ligar para o fornecedor.
+A|Why? You know the numbers well.|Por quê? Você conhece bem os números.
+D|My English is fine, but I’m afraid of misunderstanding him.|Meu inglês é bom, mas tenho medo de não entendê-lo.
+A|Then say: Could you repeat that, please?|Então diga: Você poderia repetir, por favor?
+D|Is that polite on the phone?|Isso é educado ao telefone?
+A|Absolutely. And take notes while you talk.|Com certeza. E faça anotações enquanto fala.
+D|Good idea. I’ll write the key numbers.|Boa ideia. Vou anotar os números principais.
+A|After the call, send a short email with a summary.|Depois da ligação, envie um e-mail curto com um resumo.
+D|Thanks, Laura. That makes me feel better.|Obrigado, Laura. Isso me deixa mais tranquilo.
+A|You’ll do great. Good luck!|Você vai se sair muito bem. Boa sorte!
+`;
+const FULLS={};Object.keys(DLG).forEach(k=>{FULLS[k]=dlgParse(k,DLG[k])});

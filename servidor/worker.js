@@ -84,23 +84,23 @@ function explainPrompt({ level, pt }) {
 
 function storyPrompt({ level, pt }) {
   return [
-    'You write short spoken introductions for a slow-English listening feature, for a Brazilian Portuguese speaker.',
-    `CEFR level of the student: ${level}. Use short sentences (6-12 words), common words, simple tenses, and a calm, friendly narrator voice. No lists, no markdown, no emojis.`,
-    'You receive JSON: {"topic": the subject chosen by the student}. Write an introduction to that subject of exactly 8 sentences: hook, what it is, why it matters, two or three interesting points, a practical tip, and a closing sentence.',
-    'Output ONLY valid JSON: {"title": string (short English title), "sentences": [{"en": string, "pt": string (natural Brazilian Portuguese translation)}] (8 items), "words": [{"en": string, "pt": string}] (3 useful words from the text)}.'
+    'You write short spoken DIALOGUES for a slow-English listening feature, for a Brazilian Portuguese speaker.',
+    `CEFR level of the student: ${level}. Use short sentences (5-12 words), common words, simple tenses, and a natural, polite, friendly tone. No lists, no markdown, no emojis.`,
+    'You receive JSON: {"topic": the subject chosen by the student}. Invent 2 or 3 people with English first names (mix of genders) in a realistic everyday situation about that subject, and write their conversation: exactly 14 lines, alternating speakers naturally, with greetings, questions, answers, a small problem and a polite ending. Teach useful real-life phrases.',
+    'Output ONLY valid JSON: {"title": string (short English title), "speakers": [{"name": string, "gender": "f" or "m"}] (2 or 3 items, the first is A, the second B, the third C), "sentences": [{"sp": "A" or "B" or "C", "en": string, "pt": string (natural Brazilian Portuguese translation)}] (14 items), "words": [{"en": string, "pt": string}] (3 useful words or phrases from the dialogue)}.'
   ].join('\n');
 }
 
 function storyPartPrompt({ level, pt }, part, parts, count) {
   return [
-    'You write a long, slow-English listening story for a Brazilian Portuguese speaker. The story is told in several parts; you write ONE part.',
-    `CEFR level of the student: ${level}. Use short sentences (6-14 words), common words, a calm, friendly narrator voice. No lists, no markdown, no emojis.`,
-    'You receive JSON: {"topic": subject, "part": n, "parts": total, "previous": the last sentences already told (may be empty)}.',
-    `Write part ${part} of ${parts}: exactly ${count} new sentences that continue naturally from "previous" without repeating it. ` +
-      (part === 1 ? 'Start with a hook and an introduction of the subject. ' : '') +
-      (part === parts ? 'End with a practical tip and a warm closing sentence. ' : 'Do not close the story yet. ') +
-      'Teach useful real-life phrases and vocabulary about the subject, mixing explanations and examples.',
-    `Output ONLY valid JSON: {"title": string (short English title), "sentences": [{"en": string, "pt": string (natural Brazilian Portuguese translation)}] (${count} items), "words": [{"en": string, "pt": string}] (2 useful words from this part)}.`
+    'You write a long DIALOGUE for a slow-English listening feature, for a Brazilian Portuguese speaker. The dialogue is told in several parts; you write ONE part.',
+    `CEFR level of the student: ${level}. Use short sentences (5-14 words), common words, and a natural, polite, friendly tone. No lists, no markdown, no emojis.`,
+    'You receive JSON: {"topic": subject, "part": n, "parts": total, "speakers": the people already chosen (may be empty), "previous": the last lines already said (may be empty)}.',
+    `Write part ${part} of ${parts}: exactly ${count} new lines of conversation between 2 or 3 people, continuing naturally from "previous" without repeating it. ` +
+      (part === 1 ? 'Invent 2 or 3 people with English first names (mix of genders) in a realistic everyday situation about the topic; they meet or start talking. ' : 'Keep the same people (use "speakers"). ') +
+      (part === parts ? 'End with a natural goodbye. ' : 'Do not end the conversation yet. ') +
+      'It is a free, natural conversation about the topic: questions, opinions, small problems, useful real-life phrases and vocabulary. Speakers alternate naturally.',
+    `Output ONLY valid JSON: {"title": string (short English title), "speakers": [{"name": string, "gender": "f" or "m"}] (the same people; first is A, second B, third C), "sentences": [{"sp": "A" or "B" or "C", "en": string, "pt": string (natural Brazilian Portuguese translation)}] (${count} items), "words": [{"en": string, "pt": string}] (2 useful words or phrases from this part)}.`
   ].join('\n');
 }
 
@@ -214,14 +214,16 @@ export default {
         const count = Math.max(10, Math.min(24, parseInt(body.count, 10) || 20));
         const prev = clip(Array.isArray(body.previous) ? body.previous.slice(-4).join(' ') : '', 600);
         const sysP = part ? storyPartPrompt(opts, part, parts, count) : storyPrompt(opts);
-        const userP = part ? { topic, part, parts, previous: prev } : { topic };
+        const spk = (Array.isArray(body.speakers) ? body.speakers : []).slice(0, 3).map(x => ({ name: clip(x && x.name, 24), gender: x && x.gender === 'm' ? 'm' : 'f' }));
+        const userP = part ? { topic, part, parts, speakers: spk, previous: prev } : { topic };
         const text = await llm(env, sysP, [{ role: 'user', content: JSON.stringify(userP) }], part ? 3000 : 1400);
         const o = parseJSON(text);
         if (!o || !Array.isArray(o.sentences)) throw new Error('resposta inválida da IA');
-        const sents = o.sentences.slice(0, part ? 26 : 10).map(x => ({ en: clip(x && x.en, 200), pt: clip(x && x.pt, 240) })).filter(x => x.en);
+        const sents = o.sentences.slice(0, part ? 26 : 18).map(x => ({ sp: x && ['A', 'B', 'C'].includes(x.sp) ? x.sp : 'A', en: clip(x && x.en, 200), pt: clip(x && x.pt, 240) })).filter(x => x.en);
+        const speakers = (Array.isArray(o.speakers) ? o.speakers : []).slice(0, 3).map(x => ({ name: clip(x && x.name, 24), gender: x && x.gender === 'm' ? 'm' : 'f' })).filter(x => x.name);
         if (sents.length < 3) throw new Error('história curta demais');
         const words = (Array.isArray(o.words) ? o.words : []).slice(0, 4).map(x => ({ en: clip(x && x.en, 40), pt: clip(x && x.pt, 60) })).filter(x => x.en);
-        return json({ title: clip(o.title, 80), sentences: sents, words }, 200, cors);
+        return json({ title: clip(o.title, 80), speakers, sentences: sents, words }, 200, cors);
       }
 
       if (body.mode === 'insights') {
