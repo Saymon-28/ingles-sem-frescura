@@ -6,11 +6,14 @@ let SL=null;   // estado do player
 function slSpeeds(){return [['Muito devagar',.5],['Devagar',.65],['Normal lento',.8]]}
 function slStop(){if(SL){SL.tok++;SL.playing=false}if('speechSynthesis' in window)speechSynthesis.cancel();clearTimeout(SL&&SL.t)}
 /* ---- nível e trilha de histórias longas (v50) ---- */
-const SL_UNLOCK={1:0,2:12,3:30};
+/* trilha de diálogos: cada um abre conforme o seu progresso (dias + desempenho) */
+const SL_PATH=[{id:'meet',day:0,cefr:'A1'},{id:'airport',day:5,cefr:'A1'},{id:'hotel',day:10,cefr:'A2'},{id:'immig',day:18,cefr:'A2'},{id:'jobint',day:28,cefr:'B1'},{id:'fleet',day:40,cefr:'B1'},{id:'bizmeet',day:50,cefr:'B1'}];
 function slDays(){try{return doneDays()}catch(e){return 0}}
-function slTier(){const d=slDays();return d>=SL_UNLOCK[3]?3:d>=SL_UNLOCK[2]?2:1}
-function slLevel(){const d=slDays();return d<8?'A1':d<30?'A2':'B1'}
-function slTierName(t){return t===1?'Iniciante':t===2?'Intermediário':'Avançado'}
+function slAvg(){try{const v=Object.values(CS().lessons).filter(x=>x.done&&typeof x.best==='number').map(x=>x.best);return v.length>=3?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null}catch(e){return null}}
+function slBonus(){const a=slAvg();return a===null?0:a>=90?3:a<70?-3:0}
+function slEff(){return Math.max(0,slDays()+slBonus())}
+function slLevel(){const d=slEff();return d<8?'A1':d<28?'A2':'B1'}
+function slLevelName(l){return l==='A1'?'Iniciante':l==='A2'?'Básico':'Intermediário'}
 function slFullStory(id){
   const f=FULLS[id];
   return {id,title:f.title,titlePt:SL_PT[id]||'',topic:f.title,who:f.who,
@@ -41,15 +44,20 @@ function slMinutes(st){
 }
 function slScreen(){
   slStop();SL=null;
-  const hasAI=!!(S.api&&S.api.url),tier=slTier(),days=slDays();
+  const hasAI=!!(S.api&&S.api.url),eff=slEff(),days=slDays(),avg=slAvg(),lv=slLevel();
   S.slDone=S.slDone||{};S.slPos=S.slPos||{};
-  const ids=Object.keys(FULLS).sort((a,b)=>FULLS[a].tier-FULLS[b].tier);
-  const row=id=>{const f=FULLS[id],locked=f.tier>tier,pos=S.slPos[id],done=S.slDone[id];
+  const ids=SL_PATH.map(x=>x.id).filter(id=>FULLS[id]);
+  const need=id=>SL_PATH.find(x=>x.id===id).day,cefr=id=>SL_PATH.find(x=>x.id===id).cefr;
+  const nextId=[...ids].reverse().find(id=>need(id)<=eff&&!S.slDone[id]);
+  const row=id=>{const f=FULLS[id],locked=need(id)>eff,pos=S.slPos[id],done=S.slDone[id];
     const who=Object.values(f.who).map(w=>w[0].split(' (')[0]).slice(0,3).join(', ');
-    const tag=locked?`🔒 libera no Dia ${SL_UNLOCK[f.tier]}`:(done?'✅ ouvido':(pos?`▶ parou na fala ${pos+1}`:(f.tier===tier?'⭐ para o seu nível':(f.tier<tier?'revisão':'novo'))));
-    return `<button class="unit" data-f="${id}" ${locked?'style="opacity:.55"':''}><div class="em">${locked?'🔒':'💬'}</div><div style="flex:1"><h3>${esc(f.title)}</h3><small>~${slMinutes(f)} min · ${slTierName(f.tier)} · ${esc(who)}</small><small style="display:block">${tag}</small></div></button>`};
+    const falta=need(id)-eff;
+    const tag=locked?`🔒 abre no Dia ${need(id)}${falta>0?` (faltam ${falta} dia${falta===1?'':'s'} de curso)`:''}`:(done?'✅ ouvido':(pos?`▶ parou na fala ${pos+1}`:(id===nextId?'⭐ próximo para você':'disponível')));
+    return `<button class="unit" data-f="${id}" ${locked?'style="opacity:.55"':''}><div class="em">${locked?'🔒':'💬'}</div><div style="flex:1"><h3>${esc(f.title)} <span class="chip" style="font-size:11px;vertical-align:middle">${cefr(id)}</span></h3><small>~${slMinutes(f)} min · ${esc(who)}</small><small style="display:block">${tag}</small></div></button>`};
   shell(`<button class="back" id="b">← Conversa</button><div class="top"><h2>💬 Diálogos lentos</h2></div>
-  <p class="mut small" style="margin:0 4px 10px">Escute <b>duas ou mais pessoas conversando</b> em inglês, <b>devagar</b>, com <b>vozes diferentes</b>, pausas e legenda. Cada diálogo dura cerca de 8 a 10 minutos. Seu nível agora: <b>${slTierName(tier)}</b> (${days} dia${days===1?'':'s'} concluído${days===1?'':'s'}). Novos diálogos abrem conforme você avança nas aulas. Funciona sem internet.</p>
+  <div class="card2" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><span class="chip" style="font-size:15px">${lv}</span><div style="flex:1"><b>Seu nível: ${slLevelName(lv)}</b><div class="mut small">${days} dia${days===1?'':'s'} de curso concluído${days===1?'':'s'}${avg!==null?` · média dos testes ${avg}%`:''}</div></div></div>
+   <p class="mut small" style="margin:8px 0 0">${slBonus()>0?'Seu desempenho está alto: os diálogos abrem 3 dias antes. ':slBonus()<0?'Seus testes estão abaixo de 70%: reforce as aulas para abrir os próximos diálogos. ':''}Os diálogos ficam mais difíceis conforme você avança nas aulas, e os que você abre acompanham o seu nível.${nextId?` <b>Próximo para você:</b> ${esc(FULLS[nextId].title)}.`:''}</p></div>
+  <p class="mut small" style="margin:0 4px 10px">Escute <b>duas ou mais pessoas conversando</b> em inglês, <b>devagar</b>, com <b>vozes diferentes</b>, pausas e legenda. Cada diálogo dura cerca de 8 a 10 minutos. Funciona sem internet.</p>
   <div class="list">${ids.map(row).join('')}</div>
   <div class="sec">Diálogo livre sobre o seu tema</div>
   <div class="card2"><p class="mut small" style="margin:0 0 8px">${hasAI?'Escreva qualquer assunto e a IA cria uma conversa entre duas ou mais pessoas, no seu nível ('+slLevel()+'). O diálogo de 10 min leva cerca de 1 minuto para ficar pronto.':'Ligue a IA em Perfil para criar diálogos sobre qualquer assunto.'}</p>
@@ -57,7 +65,7 @@ function slScreen(){
    <div class="row"><button class="btn" id="slgo" ${hasAI?'':'disabled'}>Diálogo de 10 min</button><button class="btn sec2" id="slgo1" ${hasAI?'':'disabled'}>Rápido (2 min)</button></div></div>`,'conv');
   $('#b').onclick=conversa;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const id=b.dataset.f,f=FULLS[id];
-    if(f.tier>tier)return toast('Este diálogo abre no Dia '+SL_UNLOCK[f.tier]+'. Continue as aulas!');
+    if(need(id)>eff)return toast('Este diálogo abre no Dia '+need(id)+'. Continue as aulas!');
     slPlayer(slFullStory(id),S.slPos[id]||0)});
   const ask=async(tp,long,g)=>{
     if(!tp)return toast('Escreva o tema primeiro.');
