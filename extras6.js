@@ -13,7 +13,7 @@ function slLevel(){const d=slDays();return d<8?'A1':d<30?'A2':'B1'}
 function slTierName(t){return t===1?'Iniciante':t===2?'Intermediário':'Avançado'}
 function slFullStory(id){
   const f=FULLS[id];
-  return {id,title:f.title,topic:f.title,who:f.who,
+  return {id,title:f.title,titlePt:SL_PT[id]||'',topic:f.title,who:f.who,
     sentences:f.s.map(a=>({en:a[0],pt:a[1],sp:a[2]})),
     words:f.words.map(w=>({en:w[0],pt:w[1]})),chapters:f.ch};
 }
@@ -86,68 +86,115 @@ function slScreen(){
   const g=$('#slgo');if(g)g.onclick=()=>ask($('#sltp').value.trim(),true,g);
   const g1=$('#slgo1');if(g1)g1.onclick=()=>ask($('#sltp').value.trim(),false,g1);
 }
+/* ---- visual do player (v52): cena com personagens + transcrição estilo legenda ---- */
+const SL_PT={meet:'Prazer em conhecer você',airport:'Um dia no aeroporto',hotel:'Fazendo check-in no hotel',immig:'A entrevista de imigração',jobint:'A entrevista de emprego',fleet:'Gestão de frotas com dados',bizmeet:'Conduzindo uma reunião de negócios'};
+function slCss(){
+  if(document.getElementById('slcss'))return;
+  const st=document.createElement('style');st.id='slcss';
+  st.textContent=`.slscene{display:flex;justify-content:center;gap:12px;padding:8px 8px 4px;border:1px solid var(--bd,rgba(34,211,238,.25));border-radius:18px;background:linear-gradient(180deg,rgba(34,211,238,.07),transparent);margin-bottom:10px}
+.slav{display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.45;transform:scale(.86);transition:all .25s;min-width:60px}
+.slav.on{opacity:1;transform:scale(1.08)}
+.slhead{position:sticky;top:0;z-index:6;background:var(--bg,#05080d);padding-bottom:2px}
+.slav svg{width:58px;height:58px;overflow:visible}
+.slav small{font-size:11px;font-weight:700;letter-spacing:.03em;max-width:92px;text-align:center;line-height:1.2}
+.slav .mo{transform-origin:50% 50%}
+.slav.talk .mo{animation:slmo .28s infinite alternate ease-in-out}
+@keyframes slmo{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.slrng{width:100%;margin:6px 0 2px;accent-color:var(--cy,#22d3ee);height:26px}
+.sltt{text-align:center;margin:6px 0 2px}.sltt b{display:block;font-size:22px;line-height:1.2}.sltt span{display:block;font-size:16px;color:var(--mut,#8aa0b3);margin-top:2px}
+.slch{margin:18px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cy,#22d3ee);opacity:.85}
+.slrow{padding:10px 10px;margin:2px 0;border-radius:12px;cursor:pointer;opacity:.55;transition:background .2s,opacity .2s;position:relative;border:1px solid transparent}
+.slrow.on{opacity:1;background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.35)}
+.slrow .slrw{font-size:11px;font-weight:800;letter-spacing:.06em;margin-bottom:3px}
+.slrow .slrp{font-size:14px;color:var(--mut,#8aa0b3);line-height:1.3;margin-bottom:2px}
+.slrow .slre{font-size:21px;line-height:1.3;font-weight:600}
+.slrow .slw{border-radius:5px;padding:0 2px;margin:0 -2px}
+.slrow .slw.hl{background:rgba(74,222,128,.85);color:#06210f}
+.slrow .slrv{position:absolute;right:6px;top:6px;background:none;border:0;font-size:15px;opacity:.7;padding:4px}
+.sl-en .slrp{display:none}.sl-off .slrp{display:none}.sl-off .slre{filter:blur(8px)}
+.sl-en .slrow.rev .slrp,.sl-off .slrow.rev .slrp{display:block}.sl-off .slrow.rev .slre{filter:none}
+.sl-both .slrv{display:none}
+.slbar{position:sticky;bottom:0;z-index:5;padding:10px 0 4px;background:linear-gradient(180deg,transparent,var(--bg,#05080d) 30%)}
+`;
+  document.head.appendChild(st);
+}
+function slAvatar(g,col,idx){
+  const skin=['#f2c9a0','#d9a577','#f6d7b5','#c68f64'][idx%4],hair=['#3b2416','#1f1a17','#7a4a21','#2b2b3a'][idx%4];
+  const hairSvg=g==='f'
+    ?`<path d="M14 40 C10 14 28 6 38 6 C48 6 66 14 62 40 C60 52 58 58 56 60 L56 36 C50 30 26 30 20 36 L20 60 C18 58 15 52 14 40Z" fill="${hair}"/>`
+    :`<path d="M17 34 C15 14 30 8 38 8 C48 8 62 14 59 34 C56 24 48 20 38 20 C28 20 20 24 17 34Z" fill="${hair}"/>`;
+  return `<svg viewBox="0 0 76 76" aria-hidden="true"><rect x="14" y="56" width="48" height="22" rx="10" fill="${col}"/>${hairSvg}<circle cx="38" cy="38" r="19" fill="${skin}"/>${g==='f'?`<path d="M19 34 C22 20 54 20 57 34 C50 28 26 28 19 34Z" fill="${hair}"/>`:''}<circle cx="31" cy="37" r="2.4" fill="#1b1b1b"/><circle cx="45" cy="37" r="2.4" fill="#1b1b1b"/><ellipse class="mo" cx="38" cy="47" rx="5" ry="3" fill="#7a2a2a"/></svg>`;
+}
 function slPlayer(story,startAt){
-  slStop();
+  slStop();slCss();
   SL={story,i:Math.min(startAt||0,Math.max(0,story.sentences.length-1)),rate:S.slRate||.65,sub:S.slSub||'both',pause:S.slPause||1.4,playing:false,tok:0,t:null};
-  const st=story;
+  const st=story,N=st.sentences.length,who=st.who||{A:['','f']};
   view='story';
-  full(`<div class="q-top"><button class="x" id="slx" aria-label="Sair">✕</button><b style="flex:1;text-align:center">${esc(st.title)}</b><span class="chip" id="slc">1/${st.sentences.length}</span></div>
-   <div class="bar" style="margin:8px 0 8px"><i id="slbar" style="width:0"></i></div>
-   ${st.chapters&&st.chapters.length>1?`<div id="slch" class="row" style="gap:6px;flex-wrap:wrap;margin:0 0 8px">${st.chapters.map((c,k)=>`<button class="chip" data-ch="${k}" style="cursor:pointer" title="${esc(c.title)}">${k+1}</button>`).join('')}</div><div id="slchn" class="mut small" style="margin:0 0 8px"></div>`:''}
-   <div class="card2" id="slcard" style="min-height:230px;display:flex;flex-direction:column;justify-content:center;text-align:center">
-    <div id="slprevl" class="mut" style="font-size:14px;margin-bottom:10px;text-align:left;opacity:.6"></div>
-    <div id="slwho" style="font-size:13px;font-weight:700;letter-spacing:.04em;margin-bottom:6px"></div>
-    <div id="slen" style="font-size:24px;line-height:1.35;font-weight:700"></div>
-    <div id="slpt" class="mut" style="font-size:16px;margin-top:12px"></div></div>
-   <div class="row" style="margin:12px 0 4px"><button class="btn sec2" id="slprev">⏮</button><button class="btn" id="slplay" style="flex:2">▶ Ouvir</button><button class="btn sec2" id="slnext">⏭</button></div>
-   <button class="btn sec2 sm" id="slrep" style="margin:6px 0">🔁 Repetir esta fala</button>
-   <div class="sec">Ajustes</div>
-   <div class="set">
+  const keys=slWhoList(st).length?slWhoList(st):['A'];
+  const ptTitle=st.titlePt||'';
+  const chAt={};(st.chapters||[]).forEach((c,k)=>{chAt[c.start]={k,title:c.title}});
+  const rows=st.sentences.map((x,i)=>{
+    const sp=slSpeaker(st,x),col=SL_COL[sp.idx%4];
+    const ws=x.en.split(/\s+/).map(w=>`<span class="slw">${esc(w)}</span>`).join(' ');
+    return (chAt[i]?`<div class="slch" data-chh="${chAt[i].k}">Capítulo ${chAt[i].k+1} · ${esc(chAt[i].title)}</div>`:'')+
+      `<div class="slrow" data-r="${i}"><div class="slrw" style="color:${col}">${sp.name?esc((sp.g==='f'?'👩 ':'👨 ')+sp.name.split(' (')[0].toUpperCase()):''}</div><div class="slrp">${esc(x.pt)}</div><div class="slre">${ws}</div><button class="slrv" data-rv="${i}" aria-label="Ver tradução">🌐</button></div>`;
+  }).join('');
+  full(`<div class="slhead"><div class="q-top"><button class="x" id="slx" aria-label="Sair">✕</button><b style="flex:1;text-align:center;font-size:14px" class="mut">Diálogo lento</b><span class="chip" id="slc">1/${N}</span></div>
+   <div class="slscene" id="slscene">${keys.map((k,ix)=>`<div class="slav" data-k="${k}"><div>${slAvatar(who[k]?who[k][1]:'f',SL_COL[ix%4],ix)}</div><small style="color:${SL_COL[ix%4]}">${esc((who[k]?who[k][0]:'').split(' (')[0])}</small></div>`).join('')}</div>
+   <input type="range" class="slrng" id="slrng" min="0" max="${N-1}" value="0" aria-label="Posição no diálogo"></div>
+   <div class="sltt"><b>${esc(st.title)}</b>${ptTitle?`<span>${esc(ptTitle)}</span>`:''}</div>
+   ${st.chapters&&st.chapters.length>1?`<div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0 4px;justify-content:center">${st.chapters.map((c,k)=>`<button class="chip" data-ch="${k}" style="cursor:pointer" title="${esc(c.title)}">${k+1}</button>`).join('')}</div>`:''}
+   <div class="seg" id="slsb" style="width:100%;margin:10px 0 6px;display:flex"><button style="flex:1" data-v="both" class="${SL.sub==='both'?'on':''}">Com tradução</button><button style="flex:1" data-v="en" class="${SL.sub==='en'?'on':''}">Só inglês</button><button style="flex:1" data-v="off" class="${SL.sub==='off'?'on':''}">Só áudio</button></div>
+   <div id="sltr" class="sl-${SL.sub}">${rows}</div>
+   <details style="margin-top:14px"><summary class="mut small" style="cursor:pointer">⚙️ Velocidade e pausa</summary><div class="set" style="margin-top:8px">
     <div class="pfr"><span>Velocidade<small>${slSpeeds().map(x=>x[1]===SL.rate?x[0]:'').join('')}</small></span><span class="seg" id="slsp">${slSpeeds().map(x=>`<button data-v="${x[1]}" class="${x[1]===SL.rate?'on':''}">${x[0].split(' ')[0]}</button>`).join('')}</span></div>
-    <div class="pfr"><span>Legenda</span><span class="seg" id="slsb"><button data-v="en" class="${SL.sub==='en'?'on':''}">EN</button><button data-v="both" class="${SL.sub==='both'?'on':''}">EN+PT</button><button data-v="off" class="${SL.sub==='off'?'on':''}">Off</button></span></div>
-    <div class="pfr"><span>Pausa entre falas</span><span class="seg" id="slpa">${[1,1.4,2.5].map(v=>`<button data-v="${v}" class="${SL.pause===v?'on':''}">${v===1?'Curta':v===1.4?'Média':'Longa'}</button>`).join('')}</span></div>
-   </div>
-   ${st.words&&st.words.length?`<div class="sec">Palavras do diálogo</div><div class="card2">${st.words.map(w=>`<div class="mission"><span style="flex:1"><b>${esc(w.en)}</b></span><span class="mut">${esc(w.pt)}</span></div>`).join('')}</div>`:''}`);
-  const draw=()=>{
-    const s=st.sentences[SL.i];
-    const sp=slSpeaker(st,s),col=SL_COL[sp.idx%4];
-    const w=$('#slwho');if(w){w.textContent=sp.name?(sp.g==='f'?'👩 ':'👨 ')+sp.name.toUpperCase():'';w.style.color=col}
-    const cd=$('#slcard');if(cd){cd.style.borderColor=col;cd.style.alignItems=slWhoList(st).indexOf(sp.k)%2?'flex-end':'flex-start'}
-    const pv=SL.i>0?st.sentences[SL.i-1]:null,pl=$('#slprevl');if(pl)pl.textContent=pv&&SL.sub!=='off'?((slSpeaker(st,pv).name.split(' (')[0]||'')+': '+pv.en):'';
-    $('#slen').textContent=SL.sub==='off'?'· · ·':s.en;
-    $('#slpt').textContent=SL.sub==='both'?s.pt:'';
-    $('#slc').textContent=(SL.i+1)+'/'+st.sentences.length;
+    <div class="pfr"><span>Pausa entre falas</span><span class="seg" id="slpa">${[1,1.4,2.5].map(v=>`<button data-v="${v}" class="${SL.pause===v?'on':''}">${v===1?'Curta':v===1.4?'Média':'Longa'}</button>`).join('')}</span></div></div></details>
+   ${st.words&&st.words.length?`<div class="sec">Palavras do diálogo</div><div class="card2">${st.words.map(w=>`<div class="mission"><span style="flex:1"><b>${esc(w.en)}</b></span><span class="mut">${esc(w.pt)}</span></div>`).join('')}</div>`:''}
+   <div class="slbar"><div class="row"><button class="btn sec2" id="slprev" aria-label="Fala anterior">⏮</button><button class="btn" id="slplay" style="flex:2">▶ Ouvir</button><button class="btn sec2" id="slnext" aria-label="Próxima fala">⏭</button></div></div>`);
+  const rowsEl=[...app.querySelectorAll('[data-r]')],avs=[...app.querySelectorAll('.slav')];
+  let talking=false;
+  const hl=idx=>{const r=rowsEl[SL.i];if(!r)return;const w=r.querySelectorAll('.slw');w.forEach((e,k)=>e.classList.toggle('hl',k===idx))};
+  const draw=(scroll)=>{
+    const s=st.sentences[SL.i],sp=slSpeaker(st,s);
+    rowsEl.forEach((r,k)=>{r.classList.toggle('on',k===SL.i);if(k!==SL.i)r.querySelectorAll('.slw.hl').forEach(e=>e.classList.remove('hl'))});
+    avs.forEach(a=>{a.classList.toggle('on',a.dataset.k===sp.k);a.classList.toggle('talk',a.dataset.k===sp.k&&talking)});
+    $('#slc').textContent=(SL.i+1)+'/'+N;$('#slrng').value=SL.i;
     if(st.chapters&&st.chapters.length>1){let c=0;st.chapters.forEach((x,k)=>{if(SL.i>=x.start)c=k});
-      const e=$('#slchn');if(e)e.textContent='Capítulo '+(c+1)+' de '+st.chapters.length+' · '+st.chapters[c].title;
       app.querySelectorAll('[data-ch]').forEach(b=>{const on=+b.dataset.ch===c;b.style.opacity=on?'1':'.55';b.style.outline=on?'1px solid var(--cy,#22d3ee)':'none'})}
     if(st.id){S.slPos=S.slPos||{};S.slPos[st.id]=SL.i;if(SL.done){S.slDone=S.slDone||{};S.slDone[st.id]=true;delete S.slPos[st.id]}if(SL.i%4===0||SL.done)save()}
-    $('#slbar').style.width=((SL.i+1)/st.sentences.length*100)+'%';
-    $('#slplay').textContent=SL.playing?'⏸ Pausar':(SL.i>=st.sentences.length-1&&SL.done?'↻ Ouvir de novo':'▶ Ouvir');
+    $('#slplay').textContent=SL.playing?'⏸ Pausar':(SL.i>=N-1&&SL.done?'↻ Ouvir de novo':'▶ Ouvir');
+    if(scroll!==false&&rowsEl[SL.i]&&rowsEl[SL.i].scrollIntoView)rowsEl[SL.i].scrollIntoView({block:'center',behavior:SL.playing?'smooth':'auto'});
   };
+  const cancel=()=>{SL.tok++;clearTimeout(SL.t);talking=false;if('speechSynthesis' in window)speechSynthesis.cancel()};
   const speakCur=()=>{
     const my=SL.tok,s=st.sentences[SL.i];
     if(!S.voice){SL.playing=false;draw();return toast('A voz está muda. Ligue em Perfil → Voz da professora.')}
-    gesture=true;
+    gesture=true;talking=true;draw();
     const sp=slSpeaker(st,s),vv=slVoice(sp.g,sp.idx);
-    say(s.en,'en-US',SL.rate,{voice:vv.voice,pitch:vv.pitch,onend:()=>{
+    const fin=()=>{
       if(!SL||SL.tok!==my||!SL.playing)return;
+      talking=false;hl(-1);draw(false);
       SL.t=setTimeout(()=>{
         if(!SL||SL.tok!==my||!SL.playing)return;
-        if(SL.i>=st.sentences.length-1){SL.playing=false;SL.done=true;draw();return}
+        if(SL.i>=N-1){SL.playing=false;SL.done=true;draw();return}
         SL.i++;draw();speakCur();
       },SL.pause*1000);
-    }});
+    };
+    say(s.en,'en-US',SL.rate,{voice:vv.voice,pitch:vv.pitch,onword:i=>{if(SL&&SL.tok===my)hl(i)},onend:fin});
   };
-  const play=()=>{if(SL.playing){SL.playing=false;SL.tok++;if('speechSynthesis' in window)speechSynthesis.cancel();clearTimeout(SL.t);draw();return}
-    if(SL.done){SL.i=0;SL.done=false}SL.playing=true;SL.tok++;draw();speakCur()};
-  const jump=d=>{const was=SL.playing;SL.tok++;clearTimeout(SL.t);if('speechSynthesis' in window)speechSynthesis.cancel();SL.done=false;SL.i=Math.max(0,Math.min(st.sentences.length-1,SL.i+d));SL.playing=was;draw();if(was)speakCur()};
+  const play=()=>{if(SL.playing){SL.playing=false;cancel();draw();return}
+    if(SL.done){SL.i=0;SL.done=false}SL.playing=true;SL.tok++;speakCur()};
+  const goTo=(i,play2)=>{const was=play2===undefined?SL.playing:play2;cancel();SL.done=false;SL.i=Math.max(0,Math.min(N-1,i));SL.playing=was;draw();if(was)speakCur()};
   $('#slplay').onclick=play;
-  $('#slprev').onclick=()=>jump(-1);$('#slnext').onclick=()=>jump(1);
-  $('#slrep').onclick=()=>{SL.tok++;clearTimeout(SL.t);if('speechSynthesis' in window)speechSynthesis.cancel();SL.playing=true;draw();speakCur()};
-  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const was=SL.playing;SL.tok++;clearTimeout(SL.t);if('speechSynthesis' in window)speechSynthesis.cancel();SL.done=false;SL.i=st.chapters[+b.dataset.ch].start;draw();if(was){SL.playing=true;SL.tok++;speakCur()}});
+  $('#slprev').onclick=()=>goTo(SL.i-1);$('#slnext').onclick=()=>goTo(SL.i+1);
+  $('#slrng').oninput=e=>{const was=SL.playing;cancel();SL.done=false;SL.i=+e.target.value;SL.playing=was;draw(false)};
+  $('#slrng').onchange=e=>{if(SL.playing)speakCur()};
+  rowsEl.forEach((r,k)=>r.addEventListener('click',e=>{if(e.target.closest('[data-rv]'))return;goTo(k,true)}));
+  app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=e=>{e.stopPropagation();rowsEl[+b.dataset.rv].classList.toggle('rev')});
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>goTo(st.chapters[+b.dataset.ch].start));
   $('#slx').onclick=()=>{slStop();SL=null;slScreen()};
   $('#slsp').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;SL.rate=v;S.slRate=v;save();$('#slsp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
-  $('#slsb').onclick=e=>{const v=e.target.dataset.v;if(!v)return;SL.sub=v;S.slSub=v;save();$('#slsb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));draw()};
+  $('#slsb').onclick=e=>{const v=e.target.dataset.v;if(!v)return;SL.sub=v;S.slSub=v;save();$('#slsb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#sltr').className='sl-'+v;rowsEl.forEach(r=>r.classList.remove('rev'))};
   $('#slpa').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;SL.pause=v;S.slPause=v;save();$('#slpa').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
   draw();
 }
