@@ -144,7 +144,7 @@
   }
   function bind(){
     const q=id=>document.getElementById(id),re=()=>kParent(KP.tab);
-    if(q('sya'))q('sya').onclick=()=>{const m=kSyncEnable();if(m){q('sym').textContent=m;return}toast('Acompanhamento ativado ✅');kParent('dados')};
+    if(q('sya'))q('sya').onclick=()=>{if((K.xp>0||Object.keys(K.days).length)&&!confirm('Ao ativar, os dados de estudo guardados NESTE celular (testes) são apagados, e o progresso real virá do celular dela. Continuar?'))return;const m=kSyncEnable();if(m){q('sym').textContent=m;return}toast('Acompanhamento ativado ✅');kParent('dados')};
     if(q('syp'))q('syp').onclick=()=>{if(kSyncPair(q('syc').value)){toast('Vinculado ✅');kParent('dados')}else toast('Código inválido. Copie o código inteiro (começa com ISF1.).')};
     if(q('syn'))q('syn').onclick=async()=>{q('syn').textContent='Sincronizando…';await kSyncNow({force:true,onChange:()=>{}});kParent('dados')};
     if(q('syk'))q('syk').onclick=()=>{const c=kSyncCode();try{navigator.clipboard.writeText(c).then(()=>toast('Código copiado ✅'),()=>prompt('Copie o código:',c))}catch(e){prompt('Copie o código:',c)}};
