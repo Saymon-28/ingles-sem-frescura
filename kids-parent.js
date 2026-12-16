@@ -391,6 +391,7 @@ function kPRec(){
 /* ---------- link para instalar o app infantil no celular da criança ---------- */
 function kShareUrl(){
   const cfg=kCfg(),o={v:1,n:K.child.name||'',a:K.child.av||'',c:{dailyMin:cfg.dailyMin,days:cfg.days,reward:cfg.reward,penalty:cfg.penalty||0,extras:cfg.extras||[],showReward:!!cfg.showReward},p:K.pin,s:K.salt||''};
+  if(K.sync&&K.sync.u&&K.sync.c)o.sy={u:K.sync.u,c:K.sync.c};
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const u=new URL('kids.html',location.href);u.search='';u.hash='';
   return u.href+'#k='+b;

@@ -1,0 +1,17 @@
+name = "ingles-professora"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+keep_vars = true
+
+# IA gratuita da Cloudflare (só é usada se não houver ANTHROPIC_API_KEY)
+[ai]
+binding = "AI"
+
+# Sincronização do módulo infantil (progresso da criança no celular dos pais)
+[[durable_objects.bindings]]
+name = "KIDS"
+class_name = "KidsSync"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KidsSync"]

@@ -19,4 +19,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: servidor
-          command: deploy worker.js --name ingles-professora --compatibility-date 2025-01-01 --keep-vars
+          command: deploy

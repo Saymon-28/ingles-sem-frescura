@@ -146,6 +146,51 @@ function parseJSON(text) {
 const strOrNull = (v, n) => (v == null || v === '' ? null : clip(v, n));
 const list = (v, n, len) => (Array.isArray(v) ? v.slice(0, n).map(x => clip(x, len)) : []);
 
+// ---------- Sincronização do módulo infantil (Durable Object) ----------
+// A criança envia o progresso (p); os pais enviam metas/recompensas (a). Cada família é um objeto
+// identificado pelo hash do código secreto. O servidor só guarda o resumo, sem login.
+const KIDS_MAX = 220000; // bytes por parte
+async function sha256hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function kidsRoute(req, env, cors) {
+  if (!env.KIDS) return json({ error: 'sincronização não ativada no servidor' }, 501, cors);
+  let b;
+  try { b = JSON.parse(await req.text()); } catch { return json({ error: 'JSON inválido' }, 400, cors); }
+  const code = String((b && b.code) || '');
+  if (!/^[A-Za-z0-9_-]{24,64}$/.test(code)) return json({ error: 'código inválido' }, 400, cors);
+  const stub = env.KIDS.get(env.KIDS.idFromName(await sha256hex(code)));
+  const r = await stub.fetch('https://kids.internal/', { method: 'POST', body: JSON.stringify({ p: b.p, a: b.a, want: b.want, have: b.have }) });
+  return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', ...cors } });
+}
+export class KidsSync {
+  constructor(state) { this.state = state; }
+  async fetch(req) {
+    const st = this.state.storage;
+    let b; try { b = JSON.parse(await req.text()); } catch { return new Response('{"error":"JSON inválido"}', { status: 400 }); }
+    const now = Date.now();
+    let p = await st.get('p'), a = await st.get('a');
+    let tp = (await st.get('tp')) || 0, ta = (await st.get('ta')) || 0;
+    if (b.p && typeof b.p === 'object') {
+      const s = JSON.stringify(b.p);
+      if (s.length > KIDS_MAX) return new Response('{"error":"dados grandes demais"}', { status: 413 });
+      p = s; tp = now; await st.put({ p, tp });
+    }
+    if (b.a && typeof b.a === 'object') {
+      const s = JSON.stringify(b.a), v = +b.a.v || 0;
+      if (s.length > KIDS_MAX) return new Response('{"error":"dados grandes demais"}', { status: 413 });
+      let cur = null; try { cur = a ? JSON.parse(a) : null; } catch {}
+      if (!cur || v >= (+cur.v || 0)) { a = s; ta = now; await st.put({ a, ta }); }
+    }
+    const want = Array.isArray(b.want) ? b.want : [], have = b.have || {};
+    const out = { tp, ta };
+    if (want.includes('p') && p && tp > (+have.tp || 0)) out.p = JSON.parse(p);
+    if (want.includes('a') && a && ta > (+have.ta || 0)) out.a = JSON.parse(a);
+    return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
+  }
+}
+
 export default {
   async fetch(req, env) {
     const allowed = env.ALLOWED_ORIGIN || '*';
@@ -159,6 +204,8 @@ export default {
     if (req.method !== 'POST') return json({ error: 'use POST' }, 405, cors);
 
     if (allowed !== '*' && req.headers.get('Origin') !== allowed) return json({ error: 'origem não permitida' }, 403, cors);
+    // Sincronização do módulo infantil: usa um código secreto da família (sem a senha da IA).
+    if (new URL(req.url).pathname === '/kids') return kidsRoute(req, env, cors);
     if (!env.APP_TOKEN || req.headers.get('X-App-Token') !== env.APP_TOKEN) return json({ error: 'senha incorreta' }, 401, cors);
 
     let body;

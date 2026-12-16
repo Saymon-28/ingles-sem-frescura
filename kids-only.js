@@ -16,8 +16,16 @@
       K.child={name:String(o.n||'').slice(0,20),av:String(o.a||'🦊').slice(0,4)};
       K.cfgHist=[{from:'2000-01-01',cfg:{dailyMin:+c.dailyMin||20,days:+c.days||5,reward:+c.reward||0,penalty:+c.penalty||0,extras:Array.isArray(c.extras)?c.extras:[],showReward:!!c.showReward}}];
       K.pin=String(o.p);K.salt=String(o.s||'');K.fresh=false;
-      kSave();return true;
+      kSave();
+      if(o.sy&&typeof kSyncSet==='function')kSyncSet(o.sy);
+      return true;
     }catch(e){return false}
+  }
+  /* app já configurado, mas o link novo traz o vínculo com os pais */
+  function linkSync(){
+    if(!kReady()||K.sync||typeof kSyncSet!=='function')return;
+    const m=(location.hash||'').match(/[#&]k=([^&]+)/);if(!m)return;
+    try{const o=JSON.parse(b64d(m[1]));if(o&&o.sy)kSyncSet(o.sy)}catch(e){}
   }
   /* aviso para adicionar à tela de início (iPhone) ou instalar (Android) */
   let deferred=null;
@@ -45,7 +53,7 @@
   }
   function home(){
     if(!K)kLoad();
-    importLink();
+    importLink();linkSync();
     if(kReady()){kHome();const x=document.getElementById('kexit');if(x)x.style.display='none';kBanner()}
     else welcome();
   }
