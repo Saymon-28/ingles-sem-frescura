@@ -37,12 +37,15 @@ function kEvalWeek(mon){
   const cfg=fz?fz.cfg:kCfgFor(mon),st=fz?fz.st:kWeekStatsLive(mon,cfg);
   const partial=K.created>mon,ended=t>sun,counts=!partial||!!K.count[mon];
   const ex=cfg.extras||[],req=ex.filter(e=>e.req),bonus=ex.filter(e=>!e.req);
-  const base=st.daysOk>=cfg.days&&req.every(e=>kExtraOk(e,st,mon));
-  const status=!ended?'andamento':(!counts?'parcial':(base?'cumprida':'nao'));
+  const pen=+cfg.penalty||0;                       // desconto (R$) por dia que faltou para a meta de dias
+  const missed=Math.max(0,cfg.days-st.daysOk),discount=Math.round(pen*missed*100)/100;
+  const base=(st.daysOk>=cfg.days||pen>0)&&req.every(e=>kExtraOk(e,st,mon));
+  let status=!ended?'andamento':(!counts?'parcial':(base?'cumprida':'nao'));
   const bon=status==='cumprida'?bonus.filter(e=>kExtraOk(e,st,mon)).reduce((a,e)=>a+(+e.bonus||0),0):0;
-  const total=status==='cumprida'?Math.round((cfg.reward+bon)*100)/100:0;
+  let total=status==='cumprida'?Math.max(0,Math.round((cfg.reward+bon-discount)*100)/100):0;
+  if(status==='cumprida'&&total<=0)status='nao';   // o desconto zerou a recompensa
   const paid=Math.round(K.pay.filter(p=>p.week===mon).reduce((a,p)=>a+p.amount,0)*100)/100;
-  return {mon,sun,cfg,st,ended,partial,status,base,bon,total,paid,pending:Math.max(0,Math.round((total-paid)*100)/100),req,bonus};
+  return {mon,sun,cfg,st,ended,partial,status,base,bon,missed,discount,total,paid,pending:Math.max(0,Math.round((total-paid)*100)/100),req,bonus};
 }
 function kWeeksList(n){
   const out=[],startMon=kMon(K.created);let mon=kMon(kToday());
@@ -78,7 +81,7 @@ function kMonthStats(ym){
   return {ym,sec,studyDays:sd,lessons:Math.max(les,lessonsDone.length),acc:ex[1]?Math.round(ex[0]/ex[1]*100):null,exN:ex[1],skAcc,
     top:Object.keys(bw).filter(id=>W[id]).sort((a,b)=>bw[b]-bw[a]).slice(0,6).map(id=>({en:W[id].en,pt:W[id].pt,em:W[id].em,n:bw[id]})),
     known,newWords:known-knownBefore,learnedList:learnedList.slice(0,40),units,tests,
-    weeks:weeks.map(w=>({mon:w.mon,status:w.status,daysOk:w.st.daysOk,goalDays:w.cfg.days,total:w.total,paid:w.paid,min:w.st.min})),
+    weeks:weeks.map(w=>({mon:w.mon,status:w.status,missed:w.missed,discount:w.status==='cumprida'?w.discount:0,daysOk:w.st.daysOk,goalDays:w.cfg.days,total:w.total,paid:w.paid,min:w.st.min})),
     weeksOk:weeks.filter(w=>w.status==='cumprida').length,weeksCount:weeks.filter(w=>w.status!=='parcial').length,
     earned:Math.round(weeks.reduce((a,w)=>a+w.total,0)*100)/100,
     paidMonth:Math.round(K.pay.filter(p=>p.ts>=start&&p.ts<=end).reduce((a,p)=>a+p.amount,0)*100)/100,
@@ -253,6 +256,8 @@ function kPMetas(){
    <label class="kf">Meta de estudo por dia (minutos)</label><input class="kf" id="md" type="number" min="5" max="120" value="${c.dailyMin}">
    <label class="kf">Dias de estudo por semana</label><input class="kf" id="mw" type="number" min="1" max="7" value="${c.days}">
    <label class="kf">Recompensa semanal (R$)</label><input class="kf" id="mr" type="number" min="0" step="0.5" value="${c.reward}">
+   <label class="kf">Desconto por dia que faltar (R$)</label><input class="kf" id="mp" type="number" min="0" step="0.5" value="${c.penalty||0}">
+   <p class="kmut" style="font-size:13px;margin:2px 0 8px">Para cada dia que faltar para atingir os dias de estudo da semana, esse valor é descontado da recompensa. Com 0, vale a regra antiga: só recebe se cumprir todos os dias.</p>
    <label style="display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:700"><input type="checkbox" id="ms" ${c.showReward?'checked':''}> Mostrar a recompensa para a criança</label>
    <p class="kmut" style="font-size:13px">Semana vai de segunda a domingo. Só conta como cumprida a semana <b>completa</b> que atingiu a meta. A semana em andamento e a semana em que o módulo começou no meio não contam automaticamente.</p></div>
   <div class="kcard"><b>Metas adicionais e desafios</b><p class="kmut" style="margin:4px 0">Ative o que quiser. “Obrigatória” = sem ela a semana não vale. “Bônus” = valor extra se cumprida.</p>
@@ -278,7 +283,7 @@ function kPMetas(){
 function kCollectCfg(customList){
   const ex=[];
   KEXTRA_PRESETS.concat(customList||[]).forEach(p=>{const c=document.querySelector(`[data-x="${p.id}"]`);if(c&&c.checked){const b=+document.querySelector(`[data-b="${p.id}"]`).value||0,r=document.querySelector(`[data-r="${p.id}"]`).value==='1';ex.push(Object.assign({},p,{bonus:b,req:r}))}});
-  return {dailyMin:Math.max(5,Math.min(120,+$('#md').value||20)),days:Math.max(1,Math.min(7,+$('#mw').value||5)),reward:Math.max(0,+$('#mr').value||0),extras:ex,showReward:$('#ms').checked};
+  return {dailyMin:Math.max(5,Math.min(120,+$('#md').value||20)),days:Math.max(1,Math.min(7,+$('#mw').value||5)),reward:Math.max(0,+$('#mr').value||0),penalty:Math.max(0,+$('#mp').value||0),extras:ex,showReward:$('#ms').checked};
 }
 function kApplyCfg(cfg,keepTab){
   const startMon=kMon(K.created),cur=kMon(kToday());
@@ -319,7 +324,7 @@ function kReportView(ym){
    <tr><td>Palavras aprendidas</td><td><b>${m.known}</b> (+${m.newWords})</td><td class="kmut">${prev?kDelta(m.newWords,prev.newWords):'—'}</td></tr></table>
    <div class="kmut" style="font-size:12px">A 3ª coluna compara com o mês anterior.</div></div>
   <div class="kcard"><b>Metas semanais</b> <span class="kmut">(${cfg.dailyMin} min/dia · ${cfg.days} dias/semana)</span>
-   <table>${m.weeks.map(w=>`<tr><td>${kFmtD(w.mon)}</td><td>${w.daysOk}/${w.goalDays} dias</td><td>${kTag(w.status)}</td></tr>`).join('')}</table>
+   <table>${m.weeks.map(w=>`<tr><td>${kFmtD(w.mon)}</td><td>${w.daysOk}/${w.goalDays} dias${w.discount?` <span style="color:#c0392b">(− ${kMoney(w.discount)})</span>`:''}</td><td>${kTag(w.status)}</td></tr>`).join('')}</table>
    <div class="kmut">Semanas cumpridas: <b>${m.weeksOk}</b> de ${m.weeksCount}${m.weeks.some(w=>w.status==='parcial')?' (semana incompleta não conta)':''}</div></div>
   <div class="kcard"><b>Evolução</b>
    <div class="kmut" style="margin-top:4px">Vocabulário: ${m.known} palavras no total${m.learnedList.length?'. Novas: '+m.learnedList.map(esc).join(', '):''}.</div>
@@ -332,6 +337,7 @@ function kReportView(ym){
   <div class="kcard"><b>💰 Demonstrativo financeiro</b>
    <table><tr><td>Recompensa semanal</td><td><b>${kMoney(cfg.reward)}</b></td></tr>
    <tr><td>Semanas com meta cumprida</td><td><b>${m.weeksOk}</b></td></tr>
+   ${(()=>{const d=Math.round(m.weeks.reduce((x,w)=>x+(w.discount||0),0)*100)/100;return d?`<tr><td>Descontos por dias que faltaram</td><td><b style="color:#c0392b">− ${kMoney(d)}</b></td></tr>`:''})()}
    <tr><td>Total acumulado no mês</td><td><b>${kMoney(m.earned)}</b></td></tr>
    <tr><td>Já entregue neste mês</td><td><b>${kMoney(m.paidMonth)}</b></td></tr>
    <tr><td>Saldo pendente (total)</td><td><b style="color:${pend>0?'#c0392b':'#0c8a64'}">${kMoney(pend)}</b></td></tr></table>
@@ -355,7 +361,7 @@ function kReportText(ym){
    'Dificuldades: '+(m.top.map(t=>t.en).join(', ')||'—'),
    prev?'Comparativo com o mês anterior: '+kDelta(m.sec,prev.sec,s=>Math.round(s/60)+' min')+' de estudo, '+kDelta(m.studyDays,prev.studyDays)+' dias':'',
    '','Recomendações:',...recs.map(r=>'- '+r),'',
-   'Financeiro: recompensa semanal '+kMoney(cfg.reward)+' | acumulado no mês '+kMoney(m.earned)+' | entregue '+kMoney(m.paidMonth)+' | pendente (total) '+kMoney(kPendingAll())].filter(x=>x!==''||true).join('\n');
+   'Financeiro: recompensa semanal '+kMoney(cfg.reward)+(m.weeks.some(w=>w.discount)?' | descontos por dias que faltaram − '+kMoney(m.weeks.reduce((x,w)=>x+(w.discount||0),0)):'')+' | acumulado no mês '+kMoney(m.earned)+' | entregue '+kMoney(m.paidMonth)+' | pendente (total) '+kMoney(kPendingAll())].filter(x=>x!==''||true).join('\n');
 }
 
 /* ----- recompensas ----- */
@@ -367,7 +373,7 @@ function kPRec(){
     return `<div class="kcard" style="padding:12px"><div class="krow"><b>${kFmtD(w.mon)} a ${kFmtD(w.sun)}</b>${kTag(w.status)}</div>
     <div class="kmut" style="margin-top:4px">${w.st.daysOk} de ${w.cfg.days} dias com ${w.cfg.dailyMin} min · ${w.st.min} min no total${(w.cfg.extras||[]).length?' · extras: '+(w.cfg.extras||[]).map(e=>(kExtraOk(e,w.st,w.mon)?'✅ ':'❌ ')+e.text).join('; '):''}</div>
     ${mans.map(e=>`<label style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><input type="checkbox" data-man="${w.mon}|${e.id}" ${K.manual[w.mon+'|'+e.id]?'checked':''} ${w.paid>0?'disabled':''}> ${esc(e.text)}</label>`).join('')}
-    <div style="margin-top:6px">${w.status==='cumprida'?`Valor: <b>${kMoney(w.total)}</b>${w.bon?` <span class="kmut">(inclui bônus ${kMoney(w.bon)})</span>`:''} · Entregue: <b>${kMoney(w.paid)}</b>`:''}
+    <div style="margin-top:6px">${w.status==='cumprida'?`Valor: <b>${kMoney(w.total)}</b>${w.bon?` <span class="kmut">(inclui bônus ${kMoney(w.bon)})</span>`:''}${w.discount?` <span class="kmut" style="color:#c0392b">(desconto de ${kMoney(w.discount)}: faltou ${w.missed} dia${w.missed>1?'s':''})</span>`:''} · Entregue: <b>${kMoney(w.paid)}</b>`:''}
     ${w.status==='parcial'?`<div class="kmut" style="font-size:13px">O módulo começou no meio desta semana, então ela não conta sozinha.</div><button class="kbtn w" data-cnt="${w.mon}" style="margin-top:6px;padding:8px;font-size:14px">${K.count[w.mon]?'Não contar':'Contar mesmo assim'}</button>`:''}
     ${w.pending>0?`<button class="kbtn b" data-pay="${w.mon}" style="margin-top:8px;padding:10px;font-size:15px">Marcar como entregue (${kMoney(w.pending)})</button>`:''}</div></div>`}).join('')||'<div class="kcard kmut">Nenhuma semana ainda.</div>'}
   <div class="kcard"><b>Histórico de entregas</b>${K.pay.length?`<table>${K.pay.slice().reverse().map(p=>`<tr><td>${kFmtD(p.ts)}</td><td>semana de ${kFmtD(p.week)}</td><td><b>${kMoney(p.amount)}</b></td><td><button class="tag n" data-undo="${p.id}" style="border:0">desfazer</button></td></tr>`).join('')}</table>`:'<div class="kmut">Nenhuma entrega registrada.</div>'}</div>`;
