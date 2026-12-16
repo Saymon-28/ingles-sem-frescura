@@ -435,11 +435,12 @@ function kPDados(){
    ============================================================ */
 function kEntryCard(){
   const nr=K&&K.pin&&K.newReport&&K.seenReport!==K.newReport;
-  return `<div class="card2" id="kdentry" style="margin-top:14px"><b>👦 Módulo infantil</b><div class="mut small" style="margin:4px 0 8px">Inglês divertido para a criança, com metas e relatórios para os pais.${nr?' <b>Relatório novo disponível 📄</b>':''}</div><div class="row"><button class="btn" id="kdgo">${K&&K.pin?'Entrar (criança)':'Configurar'}</button>${K&&K.pin?'<button class="btn sec2" id="kdpar">🔒 Área dos pais</button>':''}</div></div>`;
+  return `<div class="card2" id="kdentry" style="margin-top:14px"><b>👦 Módulo infantil</b><div class="mut small" style="margin:4px 0 8px">Inglês divertido para a criança, com metas e relatórios para os pais.${nr?' <b>Relatório novo disponível 📄</b>':''}</div><div class="row"><button class="btn" id="kdgo">${K&&K.pin?'Entrar (criança)':'Configurar'}</button>${K&&K.pin?'<button class="btn sec2" id="kdpar">🔒 Área dos pais</button>':''}</div>${K&&K.pin?'<button class="btn" id="kdlink" style="margin-top:8px;width:100%">📲 Enviar o app para minha filha (link)</button>':''}</div>`;
 }
 function kBindEntry(){
   const g=$('#kdgo');if(g)g.onclick=()=>{kLoad2();K.pin?kHome():kSetup()};
   const p=$('#kdpar');if(p)p.onclick=()=>{kLoad2();kParentGate('open')};
+  const l=$('#kdlink');if(l)l.onclick=()=>{kLoad2();KP.tab='dados';kParentGate('open')};
 }
 function kLoad2(){if(!K)kLoad()}
 (function(){
