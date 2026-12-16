@@ -1,0 +1,18 @@
+{
+  "id": "./kids.html",
+  "name": "Inglês Kids",
+  "short_name": "Inglês Kids",
+  "description": "Inglês divertido para crianças: lições, jogos e conquistas.",
+  "lang": "pt-BR",
+  "start_url": "./kids.html",
+  "scope": "./kids.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff6d8",
+  "theme_color": "#7c4dff",
+  "icons": [
+    {"src": "icon-kids-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-kids-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-kids-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -388,12 +388,39 @@ function kPRec(){
 }
 
 /* ----- dados / backup ----- */
+/* ---------- link para instalar o app infantil no celular da criança ---------- */
+function kShareUrl(){
+  const cfg=kCfg(),o={v:1,n:K.child.name||'',a:K.child.av||'',c:{dailyMin:cfg.dailyMin,days:cfg.days,reward:cfg.reward,penalty:cfg.penalty||0,extras:cfg.extras||[],showReward:!!cfg.showReward},p:K.pin,s:K.salt||''};
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const u=new URL('kids.html',location.href);u.search='';u.hash='';
+  return u.href+'#k='+b;
+}
+function kShareCard(){
+  return `<div class="kcard"><b>📲 App da criança (link)</b>
+  <p class="kmut" style="margin:4px 0">Envie o link para o celular da sua filha. Ao abrir, o app infantil já aparece configurado (nome, metas, recompensa, desconto e o seu PIN), <b>sem login</b>. Só o módulo infantil abre nesse link; o seu app de adultos não vai junto.</p>
+  <button class="kbtn g" id="shl">📤 Enviar o link</button>
+  <button class="kbtn b" id="shc" style="margin-top:8px">📋 Copiar o link</button>
+  <button class="kbtn" id="shw" style="margin-top:8px;background:linear-gradient(180deg,#34d27b,#1da75e);box-shadow:0 5px 0 #11793f">💬 Enviar por WhatsApp</button>
+  <details style="margin-top:10px"><summary style="font-weight:800">Como instalar no celular dela</summary>
+   <ol class="kmut" style="margin:6px 0 0 18px;padding:0;font-size:14px;line-height:1.5">
+    <li><b>iPhone:</b> abrir o link no <b>Safari</b> (se abrir dentro do WhatsApp, tocar em “Abrir no Safari”). Tocar em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abrir sempre pelo ícone.</li>
+    <li><b>Android:</b> abrir no Chrome e tocar em <b>Instalar app</b> (o próprio app mostra o botão) ou no menu ⋮ → Instalar app.</li>
+    <li>O progresso dela fica salvo só naquele celular. Para ver o painel, entre em <b>Área dos pais</b> nesse aparelho com o PIN.</li></ol></details>
+  <p class="kmut" style="font-size:12px;margin:8px 0 0">O link contém as metas e o PIN em forma codificada. Envie só para quem deve ter o app. Se mudar as metas depois, envie um novo link ou ajuste direto no celular dela.</p></div>`;
+}
+function kShareBind(){
+  const url=kShareUrl(),txt='Oi! Esse é o seu app de inglês 🎉 Abra o link e adicione à tela de início: ';
+  $('#shl').onclick=()=>{if(navigator.share)navigator.share({title:'Inglês Kids',text:txt,url}).catch(()=>{});else{prompt('Copie o link:',url)}};
+  $('#shc').onclick=()=>{try{navigator.clipboard.writeText(url).then(()=>toast('Link copiado ✅'),()=>prompt('Copie o link:',url))}catch(e){prompt('Copie o link:',url)}};
+  $('#shw').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(txt+url),'_blank');
+}
 function kPDados(){
-  const html=`<div class="kcard"><b>Backup do módulo infantil</b><p class="kmut" style="margin:4px 0">Guarda progresso, metas, relatórios e recompensas em um arquivo. É separado do backup do app dos adultos.</p>
+  const html=kShareCard()+`<div class="kcard"><b>Backup do módulo infantil</b><p class="kmut" style="margin:4px 0">Guarda progresso, metas, relatórios e recompensas em um arquivo. É separado do backup do app dos adultos.</p>
   <button class="kbtn b" id="bk">📥 Salvar backup (.json)</button><label class="kbtn w" style="margin-top:10px;display:block;cursor:pointer">📤 Restaurar de arquivo<input type="file" id="rs" accept="application/json,.json" style="display:none"></label></div>
   <div class="kcard"><b>Privacidade</b><p class="kmut" style="margin:4px 0">Os dados da criança ficam <b>só neste aparelho</b> (nada é enviado a servidores). O PIN protege a área dos pais, mas quem tiver acesso ao aparelho desbloqueado poderia mexer nos arquivos do navegador, então use também a senha do celular. Esta área bloqueia sozinha após 5 minutos e depois de 5 PINs errados.</p></div>
   <div class="kcard"><b>Apagar o módulo infantil</b><p class="kmut" style="margin:4px 0">Apaga só os dados da criança (o app dos adultos não é afetado).</p><button class="kbtn w" id="wipe" style="color:#c0392b">🗑️ Apagar dados da criança</button></div>`;
   const bind=()=>{
+    kShareBind();
     $('#bk').onclick=()=>{const j=JSON.stringify(K,null,1),f='ingles-infantil-'+kToday()+'.json';
       try{const file=new File([j],f,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:f}).catch(()=>{});return}}catch(e){}
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast('Backup salvo ✅')};

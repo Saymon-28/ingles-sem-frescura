@@ -1,5 +1,5 @@
-const CACHE = 'isf-v55';
-const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './extras3.js', './extras4.js', './extras5.js', './stories.js', './stories2.js', './extras6.js', './extras7.js','./extras8.js', './kids-data.js', './kids.js', './kids-parent.js',  './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const CACHE = 'isf-v56';
+const ASSETS = ['./', './index.html','./curso.js', './curso2.js', './curso3.js', './curso4.js', './curso5.js', './extras.js', './extras2.js', './extras3.js', './extras4.js', './extras5.js', './stories.js', './stories2.js', './extras6.js', './extras7.js','./extras8.js', './kids-data.js', './kids.js', './kids-parent.js', './kids-only.js', './kids.html', './manifest-kids.json', './icon-kids-180.png', './icon-kids-192.png', './icon-kids-512.png', './icon-kids-maskable-512.png', './icon-kids.svg',  './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
