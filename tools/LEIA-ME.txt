@@ -1,0 +1,3 @@
+kids.html é GERADO a partir de index.html.
+Sempre que mudar index.html (versão ou scripts), rode: python3 tools/make-kids.py
+e publique os dois arquivos juntos.
