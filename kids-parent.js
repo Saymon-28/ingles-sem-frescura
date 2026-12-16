@@ -239,7 +239,23 @@ function kPDash(){
   <div class="kcard"><b>Recompensas</b><div class="krow" style="margin-top:8px;text-align:center"><div><div class="kmut">Ganho</div><b style="font-size:20px">${kMoney(earned)}</b></div><div><div class="kmut">Entregue</div><b style="font-size:20px">${kMoney(paid)}</b></div><div><div class="kmut">Pendente</div><b style="font-size:20px;color:${pend>0?'#c0392b':'#0c8a64'}">${kMoney(pend)}</b></div></div></div>
   <div class="kcard"><b>Vocabulário e conteúdo</b><div class="kmut">${kWordsKnown()} palavras aprendidas de ${KU.reduce((a,u)=>a+u.vocab.length,0)} · ${Object.values(K.lessons).filter(l=>l.done).length} de ${KU.length*3} lições</div>
    ${m.top.length?`<div style="margin-top:6px"><b style="font-size:14px">Principais dificuldades:</b> ${m.top.map(t=>`<span class="tag r" style="margin:2px">${t.em} ${esc(t.en)}</span>`).join('')}</div>`:''}</div>`;
-  return {html};
+  return {html:html+kPDashExtra()};
+}
+function kPDashExtra(){
+  const t=kToday(),from=kAdd(t,-29),sk={};
+  Object.keys(K.days).filter(d=>d>=from).forEach(dt=>{const s=K.days[dt].sk||{};Object.keys(s).forEach(k=>{const x=sk[k]=sk[k]||[0,0];x[0]+=s[k][0];x[1]+=s[k][1]})});
+  const rows=Object.keys(kSkName).map(k=>{const v=sk[k],p=v&&v[1]?Math.round(v[0]/v[1]*100):null;return `<div class="krow" style="gap:8px;margin:6px 0"><span style="flex:0 0 150px;font-weight:700;font-size:14px">${kSkName[k]}</span><div class="kbar" style="background:#efe9fb"><i style="width:${p||0}%"></i></div><b style="flex:0 0 48px;text-align:right">${p===null?'—':p+'%'}</b></div>`}).join('');
+  const W=kAllWords(),learned=Object.keys(K.words).filter(id=>W[id]&&K.words[id].b>=2),hard=Object.keys(K.words).filter(id=>W[id]&&K.words[id].bad>=2&&K.words[id].b<=2).sort((a,b)=>K.words[b].bad-K.words[a].bad).slice(0,12);
+  const days=Object.keys(K.days).filter(d=>(K.days[d].sec||0)>0).sort().reverse().slice(0,10),L=kLessons();
+  const log=(K.llog||[]).slice(-8).reverse().map(l=>{const x=L.find(y=>y.id===l.id);return `<tr><td>${kFmtD(l.d)}</td><td>${x?esc(x.u.t)+' · '+KPARTS[x.p]:esc(l.id)}</td><td><b>${l.pct}%</b></td></tr>`}).join('');
+  const nst=Object.keys(K.stories||{}).length;
+  return `<div class="kcard"><b>Progresso por habilidade</b> <span class="kmut">(últimos 30 dias)</span>${rows}<div class="kmut" style="font-size:12px">Calculado pelos acertos nos exercícios de cada habilidade.</div></div>
+  <div class="kcard"><b>Palavras</b><div class="kmut" style="margin:4px 0">Aprendidas: <b>${learned.length}</b> · Histórias lidas: <b>${nst}</b></div>
+   ${learned.length?`<div>${learned.slice(-24).map(id=>`<span class="tag g" style="margin:2px">${esc(W[id].en)}</span>`).join('')}</div>`:'<div class="kmut">Ainda não há palavras aprendidas.</div>'}
+   <div style="margin-top:8px"><b style="font-size:14px">Com dificuldade:</b> ${hard.length?hard.map(id=>`<span class="tag r" style="margin:2px">${esc(W[id].en)} (${esc(W[id].pt)})</span>`).join(''):'<span class="kmut">nenhuma no momento</span>'}</div></div>
+  <div class="kcard"><b>Histórico de atividades</b>
+   <table><tr><th>Dia</th><th>Tempo</th><th>Lições</th><th>Acerto</th></tr>${days.map(d=>{const x=K.days[d],e=x.ex||[0,0];return `<tr><td>${kFmtD(d)}</td><td>${Math.round((x.sec||0)/60)} min</td><td>${x.les||0}</td><td>${e[1]?Math.round(e[0]/e[1]*100)+'%':'—'}</td></tr>`}).join('')||'<tr><td colspan="4" class="kmut">Sem atividade ainda.</td></tr>'}</table>
+   ${log?`<div style="margin-top:10px"><b style="font-size:14px">Últimas lições</b><table>${log}</table></div>`:''}</div>`;
 }
 
 /* ----- metas ----- */

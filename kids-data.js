@@ -118,5 +118,6 @@ const KBADGES=[
  {id:'speak',em:'🎤',t:'Fala em inglês',d:'Falou 10 frases em voz alta'},
  {id:'u1',em:'🥇',t:'Unidade completa',d:'Terminou uma unidade inteira'},
  {id:'week',em:'💰',t:'Semana cumprida',d:'Cumpriu a meta de uma semana'},
+ {id:'reader',em:'📖',t:'Leitor',d:'Leu 3 histórias em inglês'},
  {id:'xp500',em:'⚡',t:'500 pontos',d:'Chegou a 500 pontos'}
 ];

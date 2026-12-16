@@ -33,13 +33,13 @@ const kPick=(a,n)=>kShuf(a).slice(0,n);
 function kDefault(){return {v:1,created:kToday(),child:{name:'',av:'🦊'},pin:null,
   cfgHist:[{from:'2000-01-01',cfg:{dailyMin:20,days:5,reward:20,extras:[],showReward:false}}],
   days:{},words:{},lessons:{},xp:0,badges:{},wfirst:{},tests:[],weeks:{},manual:{},count:{},pay:[],
-  reports:{},newReport:'',fri:{},speakN:0,unlockFri:'',llog:[],best:{}}}
+  reports:{},newReport:'',fri:{},speakN:0,unlockFri:'',llog:[],best:{},stories:{}}}
 function kLoad(){
   let raw=null;try{raw=localStorage.getItem(KKEY)}catch(e){}
   try{K=raw?JSON.parse(raw):null}catch(e){K=null}
   if(!K){K=kDefault();K.fresh=true}
   K.cfgHist=K.cfgHist||kDefault().cfgHist;
-  ['days','words','lessons','badges','wfirst','weeks','manual','count','reports','fri','best'].forEach(k=>{K[k]=K[k]||{}});
+  ['days','words','lessons','badges','wfirst','weeks','manual','count','reports','fri','best','stories'].forEach(k=>{K[k]=K[k]||{}});
   ['tests','pay','llog'].forEach(k=>{K[k]=K[k]||[]});
   // se o localStorage foi limpo, tenta recuperar do IndexedDB
   if(K.fresh&&typeof idbOpen==='function')idbOpen(db=>{if(!db)return;try{const g=db.transaction('k').objectStore('k').get('kids');g.onsuccess=()=>{if(g.result&&K.fresh){try{K=JSON.parse(g.result)}catch(e){}}}}catch(e){}});
@@ -116,7 +116,7 @@ function kDueWords(){
 }
 function kHardWords(n){
   const W=kAllWords();
-  return Object.keys(K.words).filter(id=>W[id]&&K.words[id].bad>=2&&K.words[id].bad>K.words[id].ok*.6).sort((a,b)=>K.words[b].bad-K.words[a].bad).slice(0,n||5).map(id=>W[id]);
+  return Object.keys(K.words).filter(id=>W[id]&&K.words[id].bad>=2&&K.words[id].bad/(K.words[id].ok+K.words[id].bad)>=.3).sort((a,b)=>K.words[b].bad-K.words[a].bad).slice(0,n||5).map(id=>W[id]);
 }
 
 /* ============================================================
@@ -249,7 +249,7 @@ function kStep(){
     else return kFinish();
   }
   const a=KR.acts[KR.i];KT.last=Date.now();
-  const body=({cards:kRCards,lpic:kRLpic,wpic:kRWpic,match:kRMatch,type:kRType,say:kRSay,tip:kRTip,readsent:kRRead,fill:kRFill,order:kROrder,lsent:kRLsent,reply:kRReply,memory:kRMem,speed:kRSpeed,scene:kRScene})[a.k];
+  const body=(window.KX&&KX[a.k])||({cards:kRCards,lpic:kRLpic,wpic:kRWpic,match:kRMatch,type:kRType,say:kRSay,tip:kRTip,readsent:kRRead,fill:kRFill,order:kROrder,lsent:kRLsent,reply:kRReply,memory:kRMem,speed:kRSpeed,scene:kRScene})[a.k];
   const h=kHeader()+(KR.banner?`<div class="kchip" style="margin:6px 0">${KR.banner}</div>`:'');KR.banner='';
   kfull(h+'<div id="kst"></div><div id="kfb"></div>');
   $('#kx').onclick=()=>{if(confirm('Sair desta atividade? O progresso desta lição não será salvo.')){KR=null;kActive(false);kHome()}};
@@ -399,12 +399,12 @@ function kSceneActs(sc){return sc.turns.map((t,i)=>({k:'scene',scene:sc,turn:i,o
 
 /* --- jogo da memória --- */
 function kRMem(a,root){
-  const ws=a.words,cards=kShuf(ws.flatMap(w=>[{id:w.id,face:w.em,kind:'e'},{id:w.id,face:w.en,kind:'w',w:w.en}]));
+  const ws=a.words,cards=kShuf(ws.flatMap(w=>[{id:w.id,face:w.pt,kind:'e'},{id:w.id,face:w.en,kind:'w',w:w.en}]));
   KR.memCards=cards;let first=null,lock=false,moves=0,found=0;const bad=new Set(),seen=new Set();
   root.innerHTML=`<div class="kq">Jogo da memória: ache os pares</div><div class="kmut" style="text-align:center;margin-bottom:8px" id="mc">Jogadas: 0</div><div class="mem">${cards.map((c,i)=>`<button data-c="${i}" aria-label="carta">❓</button>`).join('')}</div>`;
   root.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
     if(lock||b.classList.contains('f')||b.classList.contains('m'))return;
-    const c=cards[+b.dataset.c];b.classList.add('f');b.innerHTML=c.kind==='e'?c.face:`<small>${esc(c.face)}</small>`;if(c.kind==='w')ksay(c.w,.8);
+    const c=cards[+b.dataset.c];b.classList.add('f');b.innerHTML=`<small>${esc(c.face)}</small>`;if(c.kind==='w')ksay(c.w,.8);
     if(first===null){first=b;return}
     moves++;$('#mc').textContent='Jogadas: '+moves;
     const c0=cards[+first.dataset.c];
@@ -421,8 +421,8 @@ function kRMem(a,root){
 /* --- quiz relâmpago (45 s) --- */
 function kRSpeed(a,root){
   const pool=a.words,T=window.__kSpeedT||45;let left=T,score=0,tot=0,cur=null,timer=null,over=false;
-  const nextQ=()=>{if(over)return;const w=pool[Math.floor(Math.random()*pool.length)];cur={w,opts:kOpts(w,pool,4)};
-    root.querySelector('#sq').innerHTML=`<div class="kbig" style="font-size:78px">${w.em}</div><div class="kgrid">${cur.opts.map((o,i)=>`<button class="kopt" data-i="${i}">${esc(o.en)}</button>`).join('')}</div>`;
+  const nextQ=()=>{if(over)return;const w=pool[Math.floor(Math.random()*pool.length)];cur={w,opts:kOpts(w,pool,4),rev:Math.random()<.35};
+    root.querySelector('#sq').innerHTML=`<div style="text-align:center;font-size:34px;font-weight:900;margin:14px 0 4px;color:#2b2150;background:#fff;border-radius:20px;padding:18px 8px">${esc(cur.rev?w.en:w.pt)}</div><div class="kgrid" style="margin-top:12px">${cur.opts.map((o,i)=>`<button class="kopt" data-i="${i}">${esc(cur.rev?o.pt:o.en)}</button>`).join('')}</div>`;
     root.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(over)return;const ok=cur.opts[+b.dataset.i].id===cur.w.id;tot++;
       const r=KR.wres[cur.w.id]=KR.wres[cur.w.id]||{ok:0,bad:0};if(ok){score++;r.ok++;b.classList.add('ok')}else{r.bad++;b.classList.add('no')}
       setTimeout(nextQ,ok?150:350)})};
