@@ -42,6 +42,9 @@ function slFullStory(id){
 /* ---- vozes por falante ---- */
 const SL_COL=['#22d3ee','#f59e0b','#a78bfa','#34d399'];
 function slVoice(gender,idx){
+  if(!S.slMulti){ // padrão seguro: a mesma voz das aulas, só com tom diferente (vozes extras do iPhone podem ficar mudas)
+    return {voice:null,pitch:Math.max(.6,Math.min(1.6,(gender==='f'?1.22:.8)+(idx%2?.07:-.05)))};
+  }
   const vs=voicesEN(),Fm=/samantha|karen|moira|tessa|allison|ava|susan|victoria|zoe|serena|fiona|kate|joanna|female|woman|nicky|jenny|aria/i,
     Mm=/alex|daniel|fred|tom\b|aaron|evan|nathan|gordon|arthur|oliver|rishi|david|mark|guy|male|\bman\b|ryan/i;
   const pool=vs.filter(v=>(gender==='f'?Fm:Mm).test(v.name)&&!(gender==='f'?Mm:Fm).test(v.name));
@@ -175,6 +178,8 @@ function slPlayer(story,startAt){
    <div id="sltr" class="sl-${SL.sub}">${rows}</div>
    <details style="margin-top:14px"><summary class="mut small" style="cursor:pointer">⚙️ Velocidade e pausa</summary><div class="set" style="margin-top:8px">
     <div class="pfr"><span>Velocidade<small>${slSpeeds().map(x=>x[1]===SL.rate?x[0]:'').join('')}</small></span><span class="seg" id="slsp">${slSpeeds().map(x=>`<button data-v="${x[1]}" class="${x[1]===SL.rate?'on':''}">${x[0].split(' ')[0]}</button>`).join('')}</span></div>
+    <div class="pfr"><span>Voz das pessoas<small>${S.slMulti?'Vozes diferentes':'Mesma voz, tons diferentes'}</small></span><span class="seg" id="slvo"><button data-v="0" class="${S.slMulti?'':'on'}">Mesma</button><button data-v="1" class="${S.slMulti?'on':''}">Várias</button></span></div>
+    <div class="pfr"><span>Está sem som?<small>Toca uma frase de teste</small></span><button class="btn sec2" id="sltest" style="padding:6px 12px">🔊 Testar</button></div>
     <div class="pfr"><span>Pausa entre falas</span><span class="seg" id="slpa">${[1,1.4,2.5].map(v=>`<button data-v="${v}" class="${SL.pause===v?'on':''}">${v===1?'Curta':v===1.4?'Média':'Longa'}</button>`).join('')}</span></div></div></details>
    ${st.words&&st.words.length?`<div class="sec">Palavras do diálogo</div><div class="card2">${st.words.map(w=>`<div class="mission"><span style="flex:1"><b>${esc(w.en)}</b></span><span class="mut">${esc(w.pt)}</span></div>`).join('')}</div>`:''}
    <div class="slbar"><div class="row"><button class="btn sec2" id="slprev" aria-label="Fala anterior">⏮</button><button class="btn" id="slplay" style="flex:2">▶ Ouvir</button><button class="btn sec2" id="slnext" aria-label="Próxima fala">⏭</button></div></div>`);
@@ -207,7 +212,17 @@ function slPlayer(story,startAt){
         SL.i++;draw();speakCur();
       },SL.pause*1000);
     };
-    say(s.en,'en-US',SL.rate,{voice:vv.voice,pitch:vv.pitch,onword:i=>{if(SL&&SL.tok===my)hl(i)},onend:fin});
+    let started=false,tries=0;
+    const go1=(voice,pitch)=>{
+      started=false;
+      say(s.en,'en-US',SL.rate,{voice,pitch,onstart:()=>{started=true},onword:i=>{started=true;if(SL&&SL.tok===my)hl(i)},onend:fin});
+      setTimeout(()=>{
+        if(!SL||SL.tok!==my||!SL.playing||started)return;
+        if(tries++<1){speechSynthesis.cancel();S.slMulti=false;go1(null,pitch)}   // a voz escolhida não começou: tenta a voz padrão
+        else toast('A voz não começou. Desligue o modo silencioso, aumente o volume e confira Perfil → Voz da professora.');
+      },2200);
+    };
+    go1(vv.voice,vv.pitch);
   };
   const play=()=>{if(SL.playing){SL.playing=false;cancel();slAudioOff();draw();return}
     if(SL.done){SL.i=0;SL.done=false}slAudioOn();
@@ -224,6 +239,10 @@ function slPlayer(story,startAt){
   $('#slx').onclick=()=>{slStop();SL=null;slScreen()};
   $('#slsp').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;SL.rate=v;S.slRate=v;save();$('#slsp').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
   $('#slsb').onclick=e=>{const v=e.target.dataset.v;if(!v)return;SL.sub=v;S.slSub=v;save();$('#slsb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#sltr').className='sl-'+v;rowsEl.forEach(r=>r.classList.remove('rev'))};
+  $('#slvo').onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;S.slMulti=v==='1';save();$('#slvo').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===S.slMulti))};
+  $('#sltest').onclick=()=>{slAudioOn();gesture=true;let ok=false;
+    say('Hello! This is a sound test.','en-US',.8,{onstart:()=>{ok=true},onword:()=>{ok=true},onend:()=>{}});
+    setTimeout(()=>{slAudioOff();toast(ok?'A voz iniciou. Se você não ouviu: desligue o modo silencioso e aumente o volume.':'A voz não iniciou. Confira Perfil → Voz da professora e as vozes em Ajustes → Acessibilidade → Conteúdo Falado.')},2600)};
   $('#slpa').onclick=e=>{const v=+e.target.dataset.v;if(!v)return;SL.pause=v;S.slPause=v;save();$('#slpa').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v))};
   draw();
 }

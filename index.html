@@ -794,6 +794,7 @@ function say(t,lang,rate,hooks){
   const u=new SpeechSynthesisUtterance(txt);u.lang=lang;u.rate=rate||(lang==='pt-BR'?1:.9);
   if(lang==='pt-BR'){const v=speechSynthesis.getVoices().find(x=>/^pt[-_]BR/i.test(x.lang));if(v)u.voice=v}else if(enVoice)u.voice=enVoice;
   if(hooks&&hooks.voice)u.voice=hooks.voice;if(hooks&&hooks.pitch)u.pitch=hooks.pitch;
+  if(hooks&&hooks.onstart)u.onstart=hooks.onstart;
   if(hooks){u.onboundary=e=>{if(hooks.onword&&(e.name==='word'||e.name===undefined))hooks.onword(wordIdx(txt,e.charIndex))};u.onend=done;u.onerror=done}
   speechSynthesis.speak(u);return true;
 }
@@ -914,7 +915,7 @@ const wordsHtml=r=>r.words.map(x=>`<span class="w ${x.ok?'ok':'no'}">${esc(x.w)}
 /* ============================================================
    NAVEGAÇÃO COM ABAS
    ============================================================ */
-const APP_VER='v64';
+const APP_VER='v65';
 let view='hoje';
 const IC={
  hoje:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
@@ -2074,27 +2075,27 @@ async function forceUpdate(){
   location.href=location.pathname+'?v='+Date.now();
 }
 </script>
-<script src="curso.js?v=64"></script>
-<script src="curso2.js?v=64"></script>
-<script src="curso3.js?v=64"></script>
-<script src="curso4.js?v=64"></script>
-<script src="curso5.js?v=64"></script>
-<script src="extras.js?v=64"></script>
-<script src="extras2.js?v=64"></script>
-<script src="extras3.js?v=64"></script>
-<script src="extras4.js?v=64"></script>
-<script src="extras5.js?v=64"></script>
-<script src="stories.js?v=64"></script>
-<script src="stories2.js?v=64"></script>
-<script src="extras6.js?v=64"></script>
-<script src="extras7.js?v=64"></script>
-<script src="extras8.js?v=64"></script>
-<script src="kids-data.js?v=64"></script>
-<script src="kids-data2.js?v=64"></script>
-<script src="kids.js?v=64"></script>
-<script src="kids2.js?v=64"></script>
-<script src="kids-parent.js?v=64"></script>
-<script src="kids-sync.js?v=64"></script>
+<script src="curso.js?v=65"></script>
+<script src="curso2.js?v=65"></script>
+<script src="curso3.js?v=65"></script>
+<script src="curso4.js?v=65"></script>
+<script src="curso5.js?v=65"></script>
+<script src="extras.js?v=65"></script>
+<script src="extras2.js?v=65"></script>
+<script src="extras3.js?v=65"></script>
+<script src="extras4.js?v=65"></script>
+<script src="extras5.js?v=65"></script>
+<script src="stories.js?v=65"></script>
+<script src="stories2.js?v=65"></script>
+<script src="extras6.js?v=65"></script>
+<script src="extras7.js?v=65"></script>
+<script src="extras8.js?v=65"></script>
+<script src="kids-data.js?v=65"></script>
+<script src="kids-data2.js?v=65"></script>
+<script src="kids.js?v=65"></script>
+<script src="kids2.js?v=65"></script>
+<script src="kids-parent.js?v=65"></script>
+<script src="kids-sync.js?v=65"></script>
 
 </body>
 </html>
