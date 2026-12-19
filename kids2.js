@@ -284,7 +284,17 @@ function kTabHome(){
   ${next?`<button class="kbtn" id="knext" style="margin:8px 0">▶ ${esc(next.u.em)} ${esc(next.u.t)} · ${KPARTS[next.p]}</button>`:`<div class="kcard">🏆 Você completou todas as lições! Use o Reforço, os Jogos e as Histórias.</div>`}
   ${due?`<button class="kbtn p" id="krev" style="margin:8px 0">🧠 Reforço inteligente (${due})</button>`:''}
   <button class="kbtn ${fri?'g':'w'}" id="kfri" style="margin:8px 0">${fri?`🎉 Sexta Divertida ${fs.done?'✅':'— jogue agora!'}`:`🎉 Sexta Divertida (em ${dayToFri} dia${dayToFri===1?'':'s'})`}</button>
-  <h3 class="kh3">Para hoje</h3><div class="kcard kmissions">${kMissions()}</div>`;
+  <h3 class="kh3">Para hoje</h3><div class="kcard kmissions">${kMissions()}</div>
+  <h3 class="kh3">Explore</h3>${kTiles()}`;
+}
+function kTiles(){
+  const openSt=KSTORIES.filter(x=>kStoryOpen(x)&&!(K.stories||{})[x.id]).length,badges=Object.keys(K.badges).length,next=kNextLesson();
+  const T=[
+    ['learn','📚','Aprender',next?'Próxima: '+next.u.t:'Tudo concluído!','linear-gradient(135deg,#ff7a59,#ff5a3c)'],
+    ['games','🎮','Jogos','5 jogos com as suas palavras','linear-gradient(135deg,#5aa9ff,#3a86f0)'],
+    ['stories','📖','Histórias',openSt?openSt+' para ler':'Ouça e leia em inglês','linear-gradient(135deg,#b58cff,#8e5df0)'],
+    ['awards','🏆','Prêmios',badges+' de '+KBADGES.length+' medalhas','linear-gradient(135deg,#34d399,#12b886)']];
+  return `<div class="ktiles">${T.map(t=>`<button class="ktile" data-go="${t[0]}" style="background:${t[4]}"><span class="ti">${t[1]}</span><b>${t[2]}</b><small>${esc(t[3])}</small></button>`).join('')}</div>`;
 }
 function kMissions(){
   const d=K.days[kToday()]||{},m=[
@@ -320,6 +330,7 @@ kHome=function(tab){
   kfull(`${kHomeHead()}${body()}<nav class="knav">${KNAV.map(n=>`<button data-n="${n[0]}" class="${n[0]===KHT?'on':''}"><span>${n[1]}</span><small>${n[2]}</small></button>`).join('')}</nav>`);
   const kd=document.querySelector('.kd');if(kd)kd.classList.add('hasnav');
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>kHome(b.dataset.n));
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>kHome(b.dataset.go));
   $('#kpar').onclick=()=>{kActive(false);kParentGate('open')};
   const n=$('#knext');if(n)n.onclick=()=>kOpenLesson(kNextLesson().id);
   const rv=$('#krev');if(rv)rv.onclick=kStartReview;
@@ -377,6 +388,10 @@ kHome=function(tab){
 .kd .ksent{padding:12px 14px;margin:8px 0;cursor:pointer;transition:transform .15s}
 .kd .ksent.on{outline:3px solid #00e5ff;transform:scale(1.02)}
 .kd .kses{font-size:20px;font-weight:800;color:#2b2150}.kd .ksep{display:none;color:#6b6490;margin-top:4px}
+.kd .ktiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 8px}
+.kd .ktile{border:0;border-radius:22px;padding:16px 12px;color:#fff;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:2px;min-height:122px;box-shadow:0 6px 0 rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.22)}
+.kd .ktile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.kd .ktile .ti{font-size:38px;line-height:1.1}.kd .ktile b{font-size:19px}.kd .ktile small{font-size:13px;font-weight:700;opacity:.95;line-height:1.25}
 .kd .kms{padding:6px 2px;font-weight:700;color:#2b2150}.kd .kms.d{opacity:.55;text-decoration:line-through}
 .kd .kstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.kd .kstats b{display:block;font-size:30px;color:#8e5df0}.kd .kstats span{font-size:13px;color:#6b6490;font-weight:700}
 .kd .kfb.no{animation:kshake .35s}
