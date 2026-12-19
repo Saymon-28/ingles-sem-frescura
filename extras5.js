@@ -123,8 +123,8 @@ async function checkNewVersion(){
     const m=(await r.text()).match(/APP_VER='(v\d+)'/);
     if(!m||m[1]===APP_VER)return;
     if(['lesson','rc','chat','dlg','pron'].includes(view)){return}                 // não interrompe uma questão
-    if(sessionStorage.getItem('isf_upd')===m[1])return;                          // uma tentativa por versão
-    sessionStorage.setItem('isf_upd',m[1]);toast('Nova versão '+m[1]+'. Atualizando…');setTimeout(forceUpdate,900);
+    const lt=+sessionStorage.getItem('isf_upd_t')||0;if(Date.now()-lt<120000)return;   // no máximo 1 tentativa a cada 2 min
+    sessionStorage.setItem('isf_upd_t',String(Date.now()));toast('Nova versão '+m[1]+'. Atualizando…');setTimeout(forceUpdate,900);
   }catch(e){}
 }
 setTimeout(checkNewVersion,2500);

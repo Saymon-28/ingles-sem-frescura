@@ -329,6 +329,7 @@ kHome=function(tab){
   const body=({home:kTabHome,learn:kTabLearn,games:kTabGames,stories:kTabStories,awards:kTabAwards})[KHT]||kTabHome;
   kfull(`${kHomeHead()}${body()}<nav class="knav">${KNAV.map(n=>`<button data-n="${n[0]}" class="${n[0]===KHT?'on':''}"><span>${n[1]}</span><small>${n[2]}</small></button>`).join('')}</nav>`);
   const kd=document.querySelector('.kd');if(kd)kd.classList.add('hasnav');
+  if(document.querySelector('.kd')){const kd2=document.querySelector('.kd');const ft=document.createElement('div');ft.className='kver';ft.innerHTML='Inglês Kids · '+APP_VER+' · <button id="kupd">🔄 Atualizar o app</button>';kd2.appendChild(ft);const ub=ft.querySelector('#kupd');if(ub)ub.onclick=()=>{kActive(false);forceUpdate()}}
   app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>kHome(b.dataset.n));
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>kHome(b.dataset.go));
   $('#kpar').onclick=()=>{kActive(false);kParentGate('open')};
@@ -392,6 +393,7 @@ kHome=function(tab){
 .kd .ktile{border:0;border-radius:22px;padding:16px 12px;color:#fff;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:2px;min-height:122px;box-shadow:0 6px 0 rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.22)}
 .kd .ktile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.28)}
 .kd .ktile .ti{font-size:38px;line-height:1.1}.kd .ktile b{font-size:19px}.kd .ktile small{font-size:13px;font-weight:700;opacity:.95;line-height:1.25}
+.kver{text-align:center;color:#8fa0c8;font-size:12px;margin:18px 0 90px}.kver button{background:none;border:1px solid #4c5a86;color:#cfe;border-radius:10px;padding:4px 10px;font-size:12px}
 .kd .kms{padding:6px 2px;font-weight:700;color:#2b2150}.kd .kms.d{opacity:.55;text-decoration:line-through}
 .kd .kstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.kd .kstats b{display:block;font-size:30px;color:#8e5df0}.kd .kstats span{font-size:13px;color:#6b6490;font-weight:700}
 .kd .kfb.no{animation:kshake .35s}
