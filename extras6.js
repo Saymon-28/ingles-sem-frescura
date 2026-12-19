@@ -4,7 +4,26 @@
    ============================================================ */
 let SL=null;   // estado do player
 function slSpeeds(){return [['Muito devagar',.5],['Devagar',.65],['Normal lento',.8]]}
-function slStop(){if(SL){SL.tok++;SL.playing=false}if('speechSynthesis' in window)speechSynthesis.cancel();clearTimeout(SL&&SL.t)}
+/* iPhone: o botão lateral em modo silencioso (ícone de sino cortado) cala a voz do navegador.
+   Pedimos a categoria de áudio "reprodução" e tocamos um áudio mudo em loop enquanto o diálogo roda. */
+let SLA=null;
+function slAudioOn(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{
+    if(!SLA){
+      const n=8000,b=new Uint8Array(44+n*2),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+      w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+      d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+      SLA=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));SLA.loop=true;SLA.setAttribute('playsinline','');
+    }
+    const p=SLA.play();if(p&&p.catch)p.catch(()=>{});
+  }catch(e){}
+}
+function slAudioOff(){
+  try{if(SLA)SLA.pause()}catch(e){}
+  try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}
+}
+function slStop(){slAudioOff();if(SL){SL.tok++;SL.playing=false}if('speechSynthesis' in window)speechSynthesis.cancel();clearTimeout(SL&&SL.t)}
 /* ---- nível e trilha de histórias longas (v50) ---- */
 /* trilha de diálogos: cada um abre conforme o seu progresso (dias + desempenho) */
 const SL_PATH=[{id:'meet',day:0,cefr:'A1'},{id:'airport',day:5,cefr:'A1'},{id:'hotel',day:10,cefr:'A2'},{id:'immig',day:18,cefr:'A2'},{id:'jobint',day:28,cefr:'B1'},{id:'fleet',day:40,cefr:'B1'},{id:'bizmeet',day:50,cefr:'B1'}];
@@ -184,14 +203,16 @@ function slPlayer(story,startAt){
       talking=false;hl(-1);draw(false);
       SL.t=setTimeout(()=>{
         if(!SL||SL.tok!==my||!SL.playing)return;
-        if(SL.i>=N-1){SL.playing=false;SL.done=true;draw();return}
+        if(SL.i>=N-1){SL.playing=false;SL.done=true;slAudioOff();draw();return}
         SL.i++;draw();speakCur();
       },SL.pause*1000);
     };
     say(s.en,'en-US',SL.rate,{voice:vv.voice,pitch:vv.pitch,onword:i=>{if(SL&&SL.tok===my)hl(i)},onend:fin});
   };
-  const play=()=>{if(SL.playing){SL.playing=false;cancel();draw();return}
-    if(SL.done){SL.i=0;SL.done=false}SL.playing=true;SL.tok++;speakCur()};
+  const play=()=>{if(SL.playing){SL.playing=false;cancel();slAudioOff();draw();return}
+    if(SL.done){SL.i=0;SL.done=false}slAudioOn();
+    try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!sessionStorage.getItem('sl_tip')){sessionStorage.setItem('sl_tip','1');toast('Sem som? Desligue o modo silencioso (botão no lado do iPhone) e aumente o volume.')}}catch(e){}
+    SL.playing=true;SL.tok++;speakCur()};
   const goTo=(i,play2)=>{const was=play2===undefined?SL.playing:play2;cancel();SL.done=false;SL.i=Math.max(0,Math.min(N-1,i));SL.playing=was;draw();if(was)speakCur()};
   $('#slplay').onclick=play;
   $('#slprev').onclick=()=>goTo(SL.i-1);$('#slnext').onclick=()=>goTo(SL.i+1);
