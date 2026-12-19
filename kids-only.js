@@ -59,7 +59,7 @@
   }
   /* tudo que levaria ao app dos adultos volta para o início infantil */
   const _kHome=kHome;
-  kHome=function(){_kHome();const x=document.getElementById('kexit');if(x)x.style.display='none';kBanner()};
+  kHome=function(){_kHome.apply(this,arguments);const x=document.getElementById('kexit');if(x)x.style.display='none';kBanner()};
   hoje=home;perfil=home;
   go=function(){kActive(false);KR=null;KP.ok=0;home()};
   document.addEventListener('DOMContentLoaded',()=>{document.title='Inglês Kids'});
