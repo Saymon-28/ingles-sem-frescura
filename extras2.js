@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ---------- OFFLINE / MODO VOO ---------- */
-const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./extras3.js','./extras4.js','./extras5.js','./stories.js','./stories2.js','./extras6.js','./extras7.js','./extras8.js','./kids-data.js','./kids.js','./kids-parent.js','./kids-only.js','./kids-data2.js','./kids2.js','./kids-sync.js','./kids.html','./manifest.json','./icon-192.png'];
+const FILES=['./','./index.html','./curso.js','./curso2.js','./curso3.js','./curso4.js','./curso5.js','./extras.js','./extras2.js','./extras3.js','./extras4.js','./extras5.js','./stories.js','./stories2.js','./extras6.js','./extras7.js','./extras8.js','./kids-data.js','./kids.js','./kids-parent.js','./kids-only.js','./kids-data2.js','./kids2.js','./kids-sync.js','./audio-index.js','./audio-pack.js','./kids.html','./manifest.json','./icon-192.png'];
 async function vooCheck(){
   const out={cached:0,miss:[],sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),online:navigator.onLine};
   if(!('caches' in window)){out.miss=FILES.slice();return out}
@@ -25,7 +25,7 @@ function vooScreen(){
   <div class="card2" style="padding:6px 14px">
    <div class="ins"><span class="ic">✅</span><div><b>Aulas do curso (as 60)</b><small>Exercícios, testes, correção em 6 passos, revisão espaçada e painel de erros.</small></div></div>
    <div class="ins"><span class="ic">✅</span><div><b>Trilhas e treino de erros</b><small>Tudo roda no aparelho.</small></div></div>
-   <div class="ins"><span class="ic">✅</span><div><b>Voz da professora</b><small>Usa as vozes do aparelho. Se alguma voz inglesa não estiver baixada, baixe antes em Ajustes do iPhone → Acessibilidade → Conteúdo Falado → Vozes.</small></div></div>
+   <div class="ins"><span class="ic">✅</span><div><b>Voz da professora</b><small>As falas das aulas e dos diálogos são áudios gravados, que tocam até no modo silencioso. Toque em Preparar agora para guardá-los. Textos novos (criados pela IA) usam a voz do aparelho.</small></div></div>
    <div class="ins"><span class="ic">✅</span><div><b>Revisão em áudio</b><small>Ótima para ouvir no voo.</small></div></div>
    <div class="ins"><span class="ic">⚠️</span><div><b>Falar com o microfone</b><small>No iPhone o reconhecimento de voz precisa de internet. Offline, use o campo de texto (ou o ditado do teclado, se estiver baixado).</small></div></div>
    <div class="ins"><span class="ic">❌</span><div><b>IA (correção avançada, simulador, explicações)</b><small>Precisa de internet. Offline o app usa a correção local.</small></div></div>
@@ -33,13 +33,18 @@ function vooScreen(){
   $('#b').onclick=perfil;
   const run=async()=>{
     const r=await vooCheck();
+    let ac=0;try{ac=window.packCached?await packCached():0}catch(x){}
+    const at=typeof AUDIO_PACK!=='undefined'?AUDIO_PACK.size:0;
+    if(!r.miss.length&&at&&ac<at*0.98){$('#vstat').innerHTML=`<b style="color:var(--bad)">⚠️ Faltam as vozes gravadas</b><br>${ac} de ${at} guardadas. Toque em <b>Preparar agora</b> com internet para o modo silencioso e o voo.`;return}
     $('#vstat').innerHTML=r.miss.length?`<b style="color:var(--bad)">⚠️ Ainda não está pronto</b><br>Faltam ${r.miss.length} arquivo(s) guardados. Toque em <b>Preparar agora</b> com internet.`:`<b style="color:var(--ok)">✅ Pronto para o voo</b><br>${r.cached} arquivos guardados no aparelho.${r.online?'':' (você está offline agora)'}`;
   };
   $('#vchk').onclick=run;
   $('#vprep').onclick=async()=>{
     if(!navigator.onLine)return toast('Sem internet agora. Conecte-se para preparar.');
     $('#vstat').textContent='Baixando…';
-    try{await vooPrepare();toast('Arquivos guardados')}catch(e){toast('Não consegui guardar tudo. Tente de novo.')}
+    try{await vooPrepare();
+      if(window.packPrefetch){const r=await packPrefetch((d,t)=>{$('#vstat').textContent='Baixando as vozes gravadas… '+d+' de '+t});if(r.fail)toast('Algumas vozes não baixaram ('+r.fail+'). Toque de novo para completar.');else toast('Arquivos e vozes guardados')}
+      else toast('Arquivos guardados')}catch(e){toast('Não consegui guardar tudo. Tente de novo.')}
     run();
   };
   run();

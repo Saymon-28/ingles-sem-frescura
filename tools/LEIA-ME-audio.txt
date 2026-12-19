@@ -1,0 +1,11 @@
+FALAS GRAVADAS (audio/*.mp3)
+- O iPhone no modo silencioso cala a voz do navegador (speechSynthesis), mas toca arquivos de áudio.
+  Por isso as falas do app existem como mp3 (voz neural Kokoro, gerada offline), tocadas por audio-pack.js.
+- Se o texto não tem mp3 (conteúdo novo, IA), o app usa a voz do aparelho como antes.
+- Quando mudar/adicionar frases nas aulas/diálogos/infantil:
+    node tools/extract-audio-texts.js      (gera tools/audio-texts.json)
+    python3 tools/make-audio.py 0 4 & ... 3 4   (4 processos; só gera o que falta)
+    python3 tools/make-audio.py index      (gera audio-index.js)
+    python3 tools/make-kids.py             (se mexer em index.html)
+  Modelo: kokoro-v1.0.int8.onnx e voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx, release model-files-v1.0) em /tmp/kk.
+- O nome do arquivo é um hash de pack+voz+texto (cyrb53); o mesmo cálculo existe em audio-pack.js e make-audio.py.

@@ -41,6 +41,8 @@ function slFullStory(id){
 }
 /* ---- vozes por falante ---- */
 const SL_COL=['#22d3ee','#f59e0b','#a78bfa','#34d399'];
+const SL_VF=['af_heart','af_nicole','af_sarah'],SL_VM=['am_michael','am_adam','am_eric'];
+function slVk(gender,idx){return (gender==='f'?SL_VF:SL_VM)[idx%3]}
 function slVoice(gender,idx){
   if(!S.slMulti){ // padrão seguro: a mesma voz das aulas, só com tom diferente (vozes extras do iPhone podem ficar mudas)
     return {voice:null,pitch:Math.max(.6,Math.min(1.6,(gender==='f'?1.22:.8)+(idx%2?.07:-.05)))};
@@ -202,6 +204,7 @@ function slPlayer(story,startAt){
     const my=SL.tok,s=st.sentences[SL.i];
     if(!S.voice){SL.playing=false;draw();return toast('A voz está muda. Ligue em Perfil → Voz da professora.')}
     gesture=true;talking=true;draw();
+    try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.packHas&&packHas(s.en,'D',slVk(slSpeaker(st,s).g,slSpeaker(st,s).idx)))&&!sessionStorage.getItem('sl_tip')){sessionStorage.setItem('sl_tip','1');toast('Este diálogo usa a voz do iPhone. No modo silencioso ela fica muda: desligue o silencioso ou aumente o volume.')}}catch(e){}
     const sp=slSpeaker(st,s),vv=slVoice(sp.g,sp.idx);
     const fin=()=>{
       if(!SL||SL.tok!==my||!SL.playing)return;
@@ -215,18 +218,18 @@ function slPlayer(story,startAt){
     let started=false,tries=0;
     const go1=(voice,pitch)=>{
       started=false;
-      say(s.en,'en-US',SL.rate,{voice,pitch,onstart:()=>{started=true},onword:i=>{started=true;if(SL&&SL.tok===my)hl(i)},onend:fin});
+      say(s.en,'en-US',SL.rate,{pack:'D',vk:slVk(sp.g,sp.idx),voice,pitch,onstart:()=>{started=true},onword:i=>{started=true;if(SL&&SL.tok===my)hl(i)},onend:fin});
       setTimeout(()=>{
         if(!SL||SL.tok!==my||!SL.playing||started)return;
         if(tries++<1){speechSynthesis.cancel();S.slMulti=false;go1(null,pitch)}   // a voz escolhida não começou: tenta a voz padrão
         else toast('A voz não começou. Desligue o modo silencioso, aumente o volume e confira Perfil → Voz da professora.');
-      },2200);
+      },4000);
     };
+    try{const nx=st.sentences[SL.i+1];if(nx&&window.packWarm){const ns=slSpeaker(st,nx);packWarm(nx.en,'D',slVk(ns.g,ns.idx))}}catch(e){}
     go1(vv.voice,vv.pitch);
   };
   const play=()=>{if(SL.playing){SL.playing=false;cancel();slAudioOff();draw();return}
     if(SL.done){SL.i=0;SL.done=false}slAudioOn();
-    try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!sessionStorage.getItem('sl_tip')){sessionStorage.setItem('sl_tip','1');toast('Sem som? Desligue o modo silencioso (botão no lado do iPhone) e aumente o volume.')}}catch(e){}
     SL.playing=true;SL.tok++;speakCur()};
   const goTo=(i,play2)=>{const was=play2===undefined?SL.playing:play2;cancel();SL.done=false;SL.i=Math.max(0,Math.min(N-1,i));SL.playing=was;draw();if(was)speakCur()};
   $('#slplay').onclick=play;
