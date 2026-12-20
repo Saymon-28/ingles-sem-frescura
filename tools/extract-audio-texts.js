@@ -27,6 +27,12 @@ const out=await p.evaluate(()=>{
   try{KU.forEach(u=>{(u.vocab||[]).forEach(w=>add(w.en||w[0]));(u.sents||[]).forEach(s=>add(String(s[0]).replace(/\*/g,'')))})}catch(e){}
   try{KSTORIES.forEach(s=>s.s.forEach(x=>add(x[0])))}catch(e){}
   try{Object.values(KEX).forEach(x=>add(String(x.s).replace(/\*/g,'')))}catch(e){}
+  // revisão gramatical (adulto) e descobertas de gramática (infantil)
+  try{GMT.forEach(t=>{t.ex.forEach(e=>add(e[0]));[].concat(t.P,t.B,t.T,t.R).forEach(x=>{
+    if(x.t==='mc')add(x.a);else if(x.t==='fill')add(x.q.replace('___',x.a[0]));else if(x.t==='order'||x.t==='tr')add(x.a[0])})})}catch(e){}
+  try{const full=(q,r)=>q.replace('___',r).replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+    KGR.forEach(t=>{t.cards.forEach(c=>c.ex.forEach(e=>add(e[0])));t.say.forEach(x=>add(x[0]));t.mc.forEach(x=>add(full(x[0],x[1])));
+      t.fill.forEach(x=>add(x[0].replace(/\*/g,'')));t.type.forEach(x=>add(full(x[0],x[1].split('/')[0])));t.order.forEach(x=>add(x[0]))})}catch(e){}
   return {lessons:[...L],dialogs:D};
 });
 fs.writeFileSync(path.join(__dirname,'audio-texts.json'),JSON.stringify(out));

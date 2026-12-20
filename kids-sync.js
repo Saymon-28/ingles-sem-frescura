@@ -5,7 +5,7 @@
    O servidor (o mesmo da IA) guarda só um resumo, identificado por um código secreto da família.
    ============================================================ */
 (function(){
-  const PF=['created','days','words','lessons','xp','badges','wfirst','tests','fri','speakN','llog','best','stories']; // criança
+  const PF=['created','days','words','lessons','xp','badges','wfirst','tests','fri','speakN','llog','best','stories','gram']; // criança
   const AF=['child','cfgHist','manual','count','pay','unlockFri'];                                           // pais
   const kid=()=>!!window.KIDS_ONLY;
   const pick=(o,fs)=>{const r={};fs.forEach(f=>{if(o[f]!==undefined)r[f]=o[f]});return r};
