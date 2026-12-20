@@ -20,6 +20,7 @@ function restartStudies(){
   // mantém só configurações e perfil
   const keep={};['name','onboarded','level','mood','adult','pt','voice','voiceName','sugg','theme','api','rem','slRate','slSub','slPause','slMulti','v','bkDate'].forEach(k=>{if(S[k]!==undefined)keep[k]=S[k]});
   if(S.up&&S.up.url)keep.up={url:S.up.url,days:{},run:null};
+  if(S.gram&&S.gram.place)keep.gram={t:{},place:S.gram.place};   // mantém só o nivelamento gramatical
   const fresh=JSON.parse(JSON.stringify(Object.assign({},keep)));
   localStorage.removeItem(KEY);idbSet(null);load();
   Object.keys(fresh).forEach(k=>{S[k]=fresh[k]});
