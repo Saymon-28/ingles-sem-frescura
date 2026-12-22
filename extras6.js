@@ -211,7 +211,7 @@ function slPlayer(story,startAt){
       talking=false;hl(-1);draw(false);
       SL.t=setTimeout(()=>{
         if(!SL||SL.tok!==my||!SL.playing)return;
-        if(SL.i>=N-1){SL.playing=false;SL.done=true;slAudioOff();draw();return}
+        if(SL.i>=N-1){SL.playing=false;SL.done=true;slAudioOff();draw();if(st.next){const nx=st.next();if(nx)setTimeout(()=>{if(SL&&SL.story===st&&SL.done){slPlayer(nx,0);const bt=$('#slplay');if(bt)bt.click()}},1800)}return}
         SL.i++;draw();speakCur();
       },SL.pause*1000);
     };
